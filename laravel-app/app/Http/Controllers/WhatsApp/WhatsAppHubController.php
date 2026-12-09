@@ -399,6 +399,17 @@ class WhatsAppHubController extends Controller
                         app(\App\Services\Mai\MaiSync::class)->pull($fresh, $busy);
                     } catch (\Throwable $e) {
                     }
+                    if ($busy) {
+                        return;
+                    }
+                    $gate = 'mai.list.sync.'.$fresh->id;
+                    if (! \Illuminate\Support\Facades\Cache::add($gate, 1, now()->addSeconds(25))) {
+                        return;
+                    }
+                    try {
+                        app(\App\Services\Mai\PersonalHub::class)->sync($fresh, false);
+                    } catch (\Throwable $e) {
+                    }
                 });
             }
             if ($request->get('names')) {
@@ -802,8 +813,8 @@ class WhatsAppHubController extends Controller
 
         list($conversations, $stamp) = $this->inboxSnapshot();
         $payload['stamp'] = $stamp;
-        $payload['app'] = \App\Support\AppVersion::label();
         $ownBook = (bool) $this->personalHub();
+        $payload['app'] = $ownBook ? \App\Support\AppVersion::mai() : \App\Support\AppVersion::label();
         if ($ownBook) {
             $payload['sync'] = app(\App\Services\Mai\MaiSync::class)->view($this->personalHub()->fresh() ?: $this->personalHub());
         }

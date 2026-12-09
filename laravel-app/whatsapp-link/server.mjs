@@ -882,7 +882,7 @@ function scheduleInboxSync(entry, sock, dir, id) {
 }
 
 function pullAddressBook(entry, sock, dir) {
-  if (!sock || typeof sock.resyncAppState !== 'function' || entry.bookAsked) return
+  if (!sock || typeof sock.resyncAppState !== 'function' || entry.bookAsked) return Promise.resolve()
   entry.bookAsked = true
   const mark = path.join(dir, 'address-book.v5')
   let first = true
@@ -896,7 +896,7 @@ function pullAddressBook(entry, sock, dir) {
       })
     } catch (e) {}
   }
-  sock.resyncAppState(['critical_unblock_low', 'regular_low', 'regular'], first)
+  return sock.resyncAppState(['critical_unblock_low', 'regular_low', 'regular'], first)
     .then(() => {
       try { fs.writeFileSync(mark, String(Date.now())) } catch (e) {}
       note(entry, {
@@ -2311,6 +2311,19 @@ const server = http.createServer((req, res) => {
       entry.allowHistory = false
       const quiet = url.searchParams.get('quiet') === '1'
       note(entry, { kind: 'history', phase: 'started' })
+      if (!quiet) {
+        const dir = sessionDir(id)
+        entry.bookAsked = false
+        try { fs.unlinkSync(path.join(dir, 'address-book.v5')) } catch (e) {}
+        const book = pullAddressBook(entry, entry.sock, dir)
+        const after = book && typeof book.then === 'function' ? book : Promise.resolve()
+        after.then(() => {
+          entry.bookQueued = false
+          queueStoredContacts(entry)
+          entry.readAsked = false
+          pullReadState(entry, entry.sock, dir)
+        }).catch(() => {})
+      }
       scheduleQuietSync(entry, !quiet)
       send(res, 200, { ok: true, scope: 'contacts', quiet })
       return

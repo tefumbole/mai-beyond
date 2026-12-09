@@ -90,6 +90,7 @@ class PersonalHub
         $session = $session->fresh() ?: $session;
         app(CloudTenantContext::class)->withoutIsolation(function () use ($session, $phone, $engine, $outbound, $lookupNames) {
             $identity = app(MaiIdentity::class);
+            $this->takeContacts($session, $phone, $engine, $outbound, $identity);
             $phoneChats = $engine->chats($phone);
             $stillUnread = [];
             $incoming = $engine->messages($phone);
@@ -246,45 +247,6 @@ class PersonalHub
                     $conversation->save();
                 }
             }
-            $book = [];
-            foreach ($engine->contacts($phone) as $person) {
-                if (empty($person['saved'])) {
-                    continue;
-                }
-                $digits = isset($person['phone']) ? preg_replace('/\D/', '', (string) $person['phone']) : '';
-                $savedName = isset($person['saved_name']) ? trim((string) $person['saved_name']) : '';
-                if ($savedName === '' || ! preg_match('/^[1-9][0-9]{7,14}$/', $digits) || MaiBusinessLine::is($digits)) {
-                    continue;
-                }
-                $book[$digits] = $person;
-            }
-            if ($book) {
-                $known = WhatsAppConversation::where('mai_session_id', $session->id)
-                    ->with('contact')
-                    ->get();
-                $byPhone = [];
-                foreach ($known as $row) {
-                    $digits = preg_replace('/\D/', '', (string) optional($row->contact)->normalized_phone);
-                    if ($digits !== '') {
-                        $byPhone[$digits] = $row;
-                    }
-                }
-                foreach ($book as $digits => $person) {
-                    $savedName = trim((string) $person['saved_name']);
-                    $identity->remember($session, [
-                        'jid' => $digits.'@s.whatsapp.net',
-                        'phone' => $digits,
-                        'saved_name' => $savedName,
-                        'profile_name' => isset($person['profile_name']) ? $person['profile_name'] : '',
-                    ]);
-                    $conversation = isset($byPhone[$digits]) ? $byPhone[$digits] : $outbound->conversation($session, $digits);
-                    $next = $identity->display($conversation, $conversation->contact);
-                    if (\Illuminate\Support\Facades\Schema::hasColumn('whatsapp_conversations', 'peer_label') && $next !== '' && (string) $conversation->peer_label !== $next) {
-                        $conversation->peer_label = $next;
-                        $conversation->save();
-                    }
-                }
-            }
             $this->foldDuplicates($session);
             if ($engine->readReady()) {
                 $open = WhatsAppConversation::where('mai_session_id', $session->id)
@@ -301,6 +263,53 @@ class PersonalHub
                 }
             }
         });
+    }
+
+    /**
+     * Saved names land before chats, so a refresh does not wait on messages.
+     */
+    protected function takeContacts(MaiSession $session, $phone, $engine, $outbound, $identity)
+    {
+        $book = [];
+        foreach ($engine->contacts($phone) as $person) {
+            if (empty($person['saved'])) {
+                continue;
+            }
+            $digits = isset($person['phone']) ? preg_replace('/\D/', '', (string) $person['phone']) : '';
+            $savedName = isset($person['saved_name']) ? trim((string) $person['saved_name']) : '';
+            if ($savedName === '' || ! preg_match('/^[1-9][0-9]{7,14}$/', $digits) || MaiBusinessLine::is($digits)) {
+                continue;
+            }
+            $book[$digits] = $person;
+        }
+        if (! $book) {
+            return;
+        }
+        $known = WhatsAppConversation::where('mai_session_id', $session->id)
+            ->with('contact')
+            ->get();
+        $byPhone = [];
+        foreach ($known as $row) {
+            $digits = preg_replace('/\D/', '', (string) optional($row->contact)->normalized_phone);
+            if ($digits !== '') {
+                $byPhone[$digits] = $row;
+            }
+        }
+        foreach ($book as $digits => $person) {
+            $savedName = trim((string) $person['saved_name']);
+            $identity->remember($session, [
+                'jid' => $digits.'@s.whatsapp.net',
+                'phone' => $digits,
+                'saved_name' => $savedName,
+                'profile_name' => isset($person['profile_name']) ? $person['profile_name'] : '',
+            ]);
+            $conversation = isset($byPhone[$digits]) ? $byPhone[$digits] : $outbound->conversation($session, $digits);
+            $next = $identity->display($conversation, $conversation->contact);
+            if (\Illuminate\Support\Facades\Schema::hasColumn('whatsapp_conversations', 'peer_label') && $next !== '' && (string) $conversation->peer_label !== $next) {
+                $conversation->peer_label = $next;
+                $conversation->save();
+            }
+        }
     }
 
     /**

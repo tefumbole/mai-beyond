@@ -35,13 +35,26 @@ window.maiApp = window.maiApp || @json(\App\Support\AppVersion::label());
         if (file && file.files && file.files.length) return true;
         return false;
     }
+    function rail(show) {
+        document.querySelectorAll('.chat-rail .js-mai-update').forEach(function (button) {
+            button.hidden = !show;
+        });
+    }
     function banner() {
+        rail(true);
         var bar = document.getElementById('mai-update-ready');
-        if (bar) { bar.hidden = false; return; }
+        if (bar) {
+            bar.hidden = false;
+            if (document.body.classList.contains('mai-session')) document.body.classList.add('mai-update-open');
+            return;
+        }
         bar = document.createElement('div');
         bar.id = 'mai-update-ready';
         bar.setAttribute('role', 'status');
-        bar.style.cssText = 'position:fixed;z-index:85;left:12px;right:12px;top:max(12px, env(safe-area-inset-top));background:#072f6b;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:8px;align-items:center;justify-content:space-between;font:15px/1.3 system-ui,sans-serif';
+        var inSession = document.body.classList.contains('mai-session');
+        bar.style.cssText = inSession
+            ? 'position:relative;z-index:85;flex:none;background:#072f6b;color:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center;justify-content:space-between;font:15px/1.3 system-ui,sans-serif'
+            : 'position:fixed;z-index:85;left:12px;right:12px;top:max(12px, env(safe-area-inset-top));background:#072f6b;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:8px;align-items:center;justify-content:space-between;font:15px/1.3 system-ui,sans-serif';
         var text = document.createElement('span');
         text.textContent = 'Update ready';
         var button = document.createElement('button');
@@ -51,9 +64,15 @@ window.maiApp = window.maiApp || @json(\App\Support\AppVersion::label());
         button.addEventListener('click', function () { apply(true); });
         bar.appendChild(text);
         bar.appendChild(button);
-        document.body.appendChild(bar);
+        if (inSession && document.body.firstChild) document.body.insertBefore(bar, document.body.firstChild);
+        else document.body.appendChild(bar);
+        if (inSession) document.body.classList.add('mai-update-open');
     }
     function apply(force) {
+        if (force && typeof window.maiRefresh === 'function') {
+            window.maiRefresh();
+            return;
+        }
         if (!target) return;
         if (!force && busy()) { banner(); return; }
         var already = '';
@@ -64,7 +83,11 @@ window.maiApp = window.maiApp || @json(\App\Support\AppVersion::label());
         if (seen === target && !force) { banner(); return; }
         try { sessionStorage.setItem('mai-release-try', target); } catch (e) {}
         var fresh = new URL(window.location.href);
-        fresh.searchParams.set('_app', target);
+        fresh.searchParams.set('_app', force ? String(Date.now()) : target);
+        if (fresh.toString() === window.location.href) {
+            window.location.reload();
+            return;
+        }
         window.location.replace(fresh.toString());
     }
     function consider(app) {
@@ -75,6 +98,8 @@ window.maiApp = window.maiApp || @json(\App\Support\AppVersion::label());
             try { sessionStorage.removeItem('mai-release-try'); } catch (e) {}
             var bar = document.getElementById('mai-update-ready');
             if (bar) bar.hidden = true;
+            document.body.classList.remove('mai-update-open');
+            rail(false);
             return;
         }
         target = app;
@@ -94,6 +119,7 @@ window.maiApp = window.maiApp || @json(\App\Support\AppVersion::label());
         if (target && !busy()) apply(false);
         else check();
     }, 45000);
+    document.addEventListener('DOMContentLoaded', function () { rail(!!target); });
     check();
 })();
 </script>

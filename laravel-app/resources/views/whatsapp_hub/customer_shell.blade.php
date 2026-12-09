@@ -11,5 +11,6 @@
 <body class="mai-session" style="margin:0;background:#000;">
     @include('cloud.portal.mai_boot')
     @yield('content')
+    @include('partials.christmas_santa')
 </body>
 </html>

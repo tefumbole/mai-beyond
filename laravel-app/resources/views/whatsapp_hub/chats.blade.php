@@ -118,9 +118,10 @@
     @media (min-width: 801px) {
         .lang-sheet { align-items: center; padding: 24px; }
         .lang-card { border-radius: 24px; }
-        .chat-rail { display: flex; flex-direction: column; width: 96px; flex: none; background: #0b1b3a; color: #fff; padding: 14px 6px; gap: 4px; overflow-y: auto; }
+        .chat-rail { display: flex; flex-direction: column; width: 118px; flex: none; background: #0b1b3a; color: #fff; padding: 14px 6px; gap: 4px; overflow-y: auto; }
         .chat-rail form { margin: 0; }
-        .chat-rail a, .chat-rail button { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px; border: 0; border-radius: 12px; background: transparent; color: #d6deee; font-size: 12px; font-weight: 700; text-align: center; text-decoration: none; width: 100%; }
+        .chat-rail .js-mai-update[hidden] { display: none !important; }
+        .chat-rail a, .chat-rail button { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 4px; border: 0; border-radius: 12px; background: transparent; color: #d6deee; font-size: 12px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; width: 100%; }
         .chat-rail a.is-on, .chat-rail a:hover, .chat-rail button:hover { background: #16315f; color: #fff; }
     }
     .hub-label { padding: 14px 16px 4px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--wa-muted); }
@@ -471,16 +472,20 @@
     body.whatsapp-hub-app .page { margin: 0 !important; width: 100% !important; min-height: 100vh; }
     body.whatsapp-hub-app #content,
     body.whatsapp-hub-app #content > .container-fluid { padding: 0 !important; margin: 0 !important; max-width: none !important; }
-    body.whatsapp-hub-app .chats-app {
+    body.whatsapp-hub-app .chats-app,
+    body.mai-session .chats-app {
         height: 100vh;
         height: 100dvh;
         min-height: 0;
         margin: 0;
+        width: 100%;
         border-radius: 0;
         box-shadow: none;
         padding-top: env(safe-area-inset-top);
         box-sizing: border-box;
     }
+    body.mai-session.mai-update-open { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+    body.mai-session.mai-update-open .chats-app { flex: 1 1 auto; height: auto; min-height: 0; }
     body:has(.chats-app.is-web) { margin: 0; background: #0b141a !important; overflow: hidden; }
     .chats-app.is-web {
         --wa-green: #00a884; --wa-teal: #00a884; --wa-ink: #e9edef; --wa-muted: #8696a0; --wa-line: #222d34;
@@ -793,7 +798,7 @@ try {
         <a class="{{ $pane === 'chats' || $pane === '' ? 'is-on' : '' }}" href="{{ route($hubRoute) }}">Chats</a>
         <a class="{{ in_array($pane, ['schedules', 'schedule', 'schedule-message', 'scheduled'], true) ? 'is-on' : '' }}" href="{{ route($hubRoute, ['pane' => 'schedules']) }}">Schedule</a>
         <a class="{{ $pane === 'calls' ? 'is-on' : '' }}" href="{{ route($hubRoute, ['pane' => 'calls']) }}">Calls</a>
-        <button type="button" class="js-mai-update">Update</button>
+        <button type="button" class="js-mai-update" hidden>Update</button>
         <a class="{{ $pane === 'announcements' ? 'is-on' : '' }}" href="{{ route($hubRoute, ['pane' => 'announcements']) }}">Announcements</a>
         <a href="{{ $hubDashboard }}">Dashboard</a>
         <a class="{{ $pane === 'briefing' ? 'is-on' : '' }}" href="{{ route($hubRoute, ['pane' => 'briefing']) }}">AI Brief</a>
@@ -2614,7 +2619,8 @@ window.addEventListener('pageshow', function (event) {
         var done = function () {
             var fresh = new URL(window.location.href);
             fresh.searchParams.set('_app', String(Date.now()));
-            window.location.replace(fresh.toString());
+            if (fresh.toString() === window.location.href) window.location.reload();
+            else window.location.replace(fresh.toString());
         };
         fetch(@json(route('whatsapp.mai.sync')), {
             method: 'POST',
@@ -2628,6 +2634,7 @@ window.addEventListener('pageshow', function (event) {
             body: '_token=' + encodeURIComponent(token)
         }).then(done, done);
     }
+    window.maiRefresh = function () { refreshMai(); };
     document.querySelectorAll('.js-mai-update').forEach(function (button) {
         button.addEventListener('click', function () { refreshMai(button); });
     });
@@ -3502,10 +3509,7 @@ window.addEventListener('pageshow', function (event) {
         fetch(url, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
             .then(function (response) { if (!response.ok) throw new Error('poll'); return response.json(); })
             .then(function (data) {
-                if (data && data.app && window.maiOfferUpdate) {
-                    window.maiOfferUpdate(data.app);
-                    if (String(data.app) !== String(window.maiApp || '')) return;
-                }
+                if (data && data.app && window.maiOfferUpdate) window.maiOfferUpdate(data.app);
                 if (data && data.csrf) setCsrf(data.csrf);
                 stream = document.getElementById('chatStream');
                 misses = 0;
