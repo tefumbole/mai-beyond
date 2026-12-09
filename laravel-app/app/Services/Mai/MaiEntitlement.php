@@ -20,9 +20,6 @@ class MaiEntitlement
         if (! config('cloud.mai_customer.api_sending', true)) {
             return false;
         }
-        if (MaiBusinessLine::is($session->phone_number) || MaiBusinessLine::is($session->expected_phone)) {
-            return false;
-        }
         if (! $session->cloud_tenant_id || ! Schema::hasTable('cloud_subscriptions')) {
             return (bool) config('cloud.mai_customer.api_without_subscription', true);
         }

@@ -26,9 +26,6 @@ class MaiProviderRouter
         if (! $session || $session->provider !== self::MAI) {
             return false;
         }
-        if (MaiBusinessLine::is($session->phone_number) || MaiBusinessLine::is($session->expected_phone)) {
-            return false;
-        }
 
         return true;
     }

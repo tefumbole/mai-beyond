@@ -21,7 +21,7 @@ class MaiEntry
         if (! $user) {
             return 'signin';
         }
-        if (MaiBusinessLine::is($user->phone)) {
+        if (MaiBusinessLine::is($user->phone) && ! \App\Support\MaiHost::is()) {
             return 'staff';
         }
         $phone = $this->phone($user);
@@ -49,9 +49,6 @@ class MaiEntry
         if ($phone === '' || substr($phone, -8) !== substr((string) $expected, -8)) {
             return false;
         }
-        if (MaiBusinessLine::is($phone)) {
-            return false;
-        }
 
         return true;
     }
@@ -63,7 +60,7 @@ class MaiEntry
             return $digits;
         }
         $asked = preg_replace('/\D/', '', (string) session('mai_link_phone'));
-        if (preg_match('/^[1-9][0-9]{7,14}$/', $asked) && ! MaiBusinessLine::is($asked)) {
+        if (preg_match('/^[1-9][0-9]{7,14}$/', $asked)) {
             return $asked;
         }
 

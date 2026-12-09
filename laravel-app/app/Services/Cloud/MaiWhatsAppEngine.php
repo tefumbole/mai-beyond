@@ -350,7 +350,7 @@ class MaiWhatsAppEngine
     protected function askSync($phone, $quiet)
     {
         $id = $this->id($phone);
-        if ($id === '' || \App\Services\Mai\MaiBusinessLine::is($phone)) {
+        if ($id === '') {
             return ['ok' => false];
         }
         $path = '/sessions/'.$id.'/sync';
@@ -365,7 +365,7 @@ class MaiWhatsAppEngine
     public function syncOlder($phone)
     {
         $id = $this->id($phone);
-        if ($id === '' || \App\Services\Mai\MaiBusinessLine::is($phone)) {
+        if ($id === '') {
             return ['ok' => false];
         }
         $payload = $this->request('POST', '/sessions/'.$id.'/older', [], 3);
@@ -376,7 +376,7 @@ class MaiWhatsAppEngine
     public function syncDay($phone)
     {
         $id = $this->id($phone);
-        if ($id === '' || \App\Services\Mai\MaiBusinessLine::is($phone)) {
+        if ($id === '') {
             return ['ok' => false];
         }
         $payload = $this->request('POST', '/sessions/'.$id.'/day', [], 2);

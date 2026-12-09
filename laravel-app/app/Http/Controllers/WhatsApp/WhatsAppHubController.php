@@ -332,11 +332,7 @@ class WhatsAppHubController extends Controller
             }
             $personal = $this->personalHub();
             if (! $personal) {
-                if (\App\Services\Mai\MaiBusinessLine::is(optional(Auth::user())->phone)) {
-                    return redirect()->away(\App\Support\MaiHost::staffInboxUrl());
-                }
-
-                return redirect()->route('whatsapp.mai.link')->with('not_permitted', 'Use your personal WhatsApp number.');
+                return redirect()->route('whatsapp.mai.link');
             }
             $kind = app(\App\Services\Mai\MaiEntry::class)->kind(Auth::user());
             if ($kind === 'link' || $kind === 'signin') {
@@ -3867,7 +3863,7 @@ class WhatsAppHubController extends Controller
     protected function ownsMaiChat(WhatsAppConversation $conversation)
     {
         $user = Auth::user();
-        if (! $user || ! $conversation->mai_session_id || \App\Services\Mai\MaiBusinessLine::is($user->phone)) {
+        if (! $user || ! $conversation->mai_session_id) {
             return false;
         }
         $routeName = (string) optional(request()->route())->getName();
@@ -3970,7 +3966,7 @@ class WhatsAppHubController extends Controller
             return null;
         }
         $user = Auth::user();
-        if (! $user || \App\Services\Mai\MaiBusinessLine::is($user->phone)) {
+        if (! $user) {
             return null;
         }
         $session = app(\App\Services\Mai\PersonalHub::class)->ensure($user);

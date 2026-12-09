@@ -1871,9 +1871,6 @@ async function pairingFor(id, phone, fresh) {
   const prior = sessions.get(id)
   if (given.length < 8 && prior && prior.expected) given = String(prior.expected).replace(/\D/g, '')
   if (given.length < 8 && id.indexOf('p') === 0) given = id.slice(1)
-  if (isProtectedPhone(given)) {
-    return { status: 'ERROR', phone: null, qr: null, pairing_code: null, pairing_age_ms: 0, error: 'Use your personal WhatsApp number. The business line stays separate.' }
-  }
   if (given.length < 8) {
     return { status: 'ERROR', phone: null, qr: null, pairing_code: null, pairing_age_ms: 0, error: 'Enter the WhatsApp number for the link code.' }
   }
@@ -2229,10 +2226,6 @@ const server = http.createServer((req, res) => {
         send(res, 422, { error: 'invalid' })
         return
       }
-      if (isProtectedPhone(body.phone)) {
-        send(res, 403, { error: 'protected' })
-        return
-      }
       const id = opaqueId(body.session_id) || (body.phone ? phoneKey(body.phone) : tenantId(body.tenant_id))
       if (!id) {
         send(res, 422, { error: 'invalid' })
@@ -2311,7 +2304,7 @@ const server = http.createServer((req, res) => {
     }
     if (req.method === 'POST' && parts[2] === 'sync') {
       const entry = sessions.get(id)
-      if (!entry || entry.status !== 'CONNECTED' || !entry.sock || isProtectedPhone(entry.phone) || typeof entry.sock.resyncAppState !== 'function') {
+      if (!entry || entry.status !== 'CONNECTED' || !entry.sock || typeof entry.sock.resyncAppState !== 'function') {
         send(res, 200, { ok: false })
         return
       }
@@ -2324,7 +2317,7 @@ const server = http.createServer((req, res) => {
     }
     if (req.method === 'POST' && parts[2] === 'older') {
       const entry = sessions.get(id)
-      if (!entry || entry.status !== 'CONNECTED' || !entry.sock || isProtectedPhone(entry.phone)) {
+      if (!entry || entry.status !== 'CONNECTED' || !entry.sock) {
         send(res, 200, { ok: false, older: 0 })
         return
       }
@@ -2334,7 +2327,7 @@ const server = http.createServer((req, res) => {
     }
     if (req.method === 'POST' && parts[2] === 'day') {
       const entry = sessions.get(id)
-      if (!entry || entry.status !== 'CONNECTED' || !entry.sock || isProtectedPhone(entry.phone) || !dayCursor(entry) || entry.dayTimer || entry.historyDraining) {
+      if (!entry || entry.status !== 'CONNECTED' || !entry.sock || !dayCursor(entry) || entry.dayTimer || entry.historyDraining) {
         send(res, 200, { ok: false })
         return
       }

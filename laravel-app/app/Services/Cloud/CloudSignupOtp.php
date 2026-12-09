@@ -118,7 +118,7 @@ class CloudSignupOtp
     public function sendLoginLink($user, $phone, $stamp = 0)
     {
         $normalized = preg_replace('/\D/', '', (string) $phone);
-        if (! preg_match('/^[1-9][0-9]{7,14}$/', $normalized) || \App\Services\Mai\MaiBusinessLine::is($normalized)) {
+        if (! preg_match('/^[1-9][0-9]{7,14}$/', $normalized)) {
             return;
         }
         if (app()->environment('testing')) {

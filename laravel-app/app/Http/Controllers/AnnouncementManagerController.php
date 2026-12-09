@@ -38,7 +38,7 @@ class AnnouncementManagerController extends Controller
 
     protected function customerInbox()
     {
-        if (! Auth::check() || \App\Services\Mai\MaiBusinessLine::is(Auth::user()->phone)) {
+        if (! Auth::check()) {
             return false;
         }
         $route = (string) optional(request()->route())->getName();

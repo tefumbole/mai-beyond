@@ -3,15 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Services\Cloud\CloudOnboardingService;
-use App\Services\Cloud\CloudPortalService;
 use App\Services\Cloud\CloudSignupOtp;
-use App\Services\Mai\MaiBusinessLine;
 use App\Services\WhatsApp\WhatsAppChatAccess;
 use App\Support\CountryDialCodes;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * Whats MAI signup and password sign-in.
@@ -47,15 +44,12 @@ class MaiSignupController extends Controller
             return $this->fail('Enter the full phone number.');
         }
         $channel = 'whatsapp';
-        if (MaiBusinessLine::is($phone)) {
-            return $this->fail('Use your personal WhatsApp number.');
-        }
         $existing = app(CloudOnboardingService::class)->accountForPhone($phone);
-        if ($this->protectedAccount($existing) || ($existing && ! $this->maiPerson($existing))) {
-            return $this->fail('This number uses the Beyond sign-in.');
-        }
         if ((string) $request->input('purpose') === 'reset' && ! $existing) {
             return $this->fail('This account does not exist.');
+        }
+        if ((string) $request->input('purpose') !== 'reset' && $existing) {
+            return $this->fail('Account already exists.');
         }
         try {
             $code = app(CloudSignupOtp::class)->sendPin($phone, $channel);
@@ -94,22 +88,16 @@ class MaiSignupController extends Controller
         if (! app(CloudSignupOtp::class)->matches($phone)) {
             return $this->fail('Confirm the code sent to this phone first.');
         }
-        if (MaiBusinessLine::is($phone)) {
-            return $this->fail('Use your personal WhatsApp number.');
-        }
         $existing = app(CloudOnboardingService::class)->accountForPhone($phone);
-        if ($this->protectedAccount($existing) || ($existing && ! $this->maiPerson($existing))) {
-            return $this->fail('This number already belongs to a Beyond account.');
+        if ($existing) {
+            return $this->fail('Account already exists.');
         }
         $data = $request->validate([
             'password' => 'required|string|max:191|confirmed',
             'full_name' => 'required|string|max:120',
         ]);
         $name = trim($data['full_name']);
-        $user = $existing ?: app(CloudOnboardingService::class)->ensurePerson($phone, $name);
-        if (! $this->maiPerson($user)) {
-            return $this->fail('This number already belongs to a Beyond account.');
-        }
+        $user = app(CloudOnboardingService::class)->ensurePerson($phone, $name);
         $user->name = $name;
         $user->phone = $phone;
         $user->password = Hash::make($data['password']);
@@ -122,12 +110,9 @@ class MaiSignupController extends Controller
         return response()->json(['ready' => true, 'csrf' => csrf_token()]);
     }
 
-    /**
-     * An existing Beyond role opens Whats MAI without becoming a MAI-only account.
-     */
     public function keep(Request $request)
     {
-        return $this->fail('This number uses the Beyond sign-in.');
+        return $this->fail('Account already exists.');
     }
 
     public function login(Request $request)
@@ -143,9 +128,6 @@ class MaiSignupController extends Controller
         }
         if ($password === '' || ! Hash::check($password, (string) $user->password)) {
             return $this->fail('That phone and password do not match.');
-        }
-        if ($this->protectedAccount($user) || ! $this->maiPerson($user)) {
-            return $this->fail('This number uses the Beyond sign-in.');
         }
         $this->enter($request, $user);
         $kind = app(\App\Services\Mai\MaiEntry::class)->kind($user->fresh() ?: $user);
@@ -173,9 +155,6 @@ class MaiSignupController extends Controller
         if (! $user) {
             return $this->fail('This account does not exist.');
         }
-        if ($this->protectedAccount($user) || ! $this->maiPerson($user)) {
-            return $this->fail('This number uses the Beyond sign-in.');
-        }
         $user->password = Hash::make($data['password']);
         $user->save();
         $this->enter($request, $user);
@@ -195,7 +174,7 @@ class MaiSignupController extends Controller
 
     protected function enter(Request $request, $user)
     {
-        if ($this->onBeyond($request) || in_array((int) $user->role_id, [1, 2], true) || ! $this->maiPerson($user)) {
+        if ($this->onBeyond($request)) {
             return;
         }
         Auth::login($user, true);
@@ -203,41 +182,6 @@ class MaiSignupController extends Controller
         $access = app(WhatsAppChatAccess::class);
         $access->grant($user->fresh() ?: $user);
         $access->rememberSession();
-    }
-
-    /**
-     * The business WhatsApp line stays on the staff inbox.
-     */
-    protected function protectedAccount($user)
-    {
-        if (! $user) {
-            return false;
-        }
-
-        return MaiBusinessLine::is($user->phone);
-    }
-
-    protected function maiPerson($user)
-    {
-        if (! $user) {
-            return false;
-        }
-        if (in_array((int) $user->role_id, [1, 2], true) || MaiBusinessLine::is($user->phone)) {
-            return false;
-        }
-        if (app(WhatsAppChatAccess::class)->holds($user)) {
-            return true;
-        }
-        $email = strtolower((string) $user->email);
-        $suffix = '@clients.mbole.invalid';
-        if ($email === '' || strlen($email) < strlen($suffix) || substr($email, -strlen($suffix)) !== $suffix) {
-            return false;
-        }
-        if (! Schema::hasTable('cloud_tenant_memberships')) {
-            return true;
-        }
-
-        return ! app(CloudPortalService::class)->membershipFor($user);
     }
 
     protected function phone(Request $request)

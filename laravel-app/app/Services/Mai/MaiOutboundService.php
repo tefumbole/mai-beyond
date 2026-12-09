@@ -24,7 +24,7 @@ class MaiOutboundService
 
     public function sendTo(MaiSession $session, $to, $text, $idempotencyKey, $apiKey = null)
     {
-        if ($session->provider !== MaiProviderRouter::MAI || MaiBusinessLine::is($session->phone_number) || MaiBusinessLine::is($session->expected_phone)) {
+        if ($session->provider !== MaiProviderRouter::MAI) {
             return ['success' => false, 'error' => 'This chat is not a Whats MAI session.'];
         }
         if ($session->status === 'UNLINKED') {

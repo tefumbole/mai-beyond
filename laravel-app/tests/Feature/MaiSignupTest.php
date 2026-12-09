@@ -153,6 +153,39 @@ class MaiSignupTest extends TestCase
         $this->assertTrue($remembered);
     }
 
+    public function test_the_owner_whatsapp_can_sign_up_and_sign_in()
+    {
+        $sent = $this->postJson('/whatsapp-mai/signup/code', [
+            'phone' => '675321739',
+            'dial' => '237',
+        ]);
+        $sent->assertOk();
+        $this->assertSame(4, strlen($sent->json('testing_code')));
+        $this->postJson('/whatsapp-mai/signup/verify', [
+            'phone' => '675321739',
+            'dial' => '237',
+            'code' => $sent->json('testing_code'),
+        ])->assertOk();
+        $this->postJson('/whatsapp-mai/signup/account', [
+            'phone' => '675321739',
+            'dial' => '237',
+            'password' => 'mine',
+            'password_confirmation' => 'mine',
+            'full_name' => 'Tefu Mbole',
+        ])->assertOk()->assertJsonPath('ready', true);
+        $user = User::where('phone', '237675321739')->first();
+        $this->assertNotNull($user);
+        $this->assertTrue(Hash::check('mine', $user->password));
+
+        auth()->logout();
+        $this->postJson('/whatsapp-mai/login', [
+            'phone' => '675321739',
+            'dial' => '237',
+            'password' => 'mine',
+        ])->assertOk();
+        $this->assertAuthenticatedAs($user);
+    }
+
     public function test_an_admin_cannot_open_beyond_from_mai()
     {
         $admin = User::create([
@@ -167,13 +200,13 @@ class MaiSignupTest extends TestCase
             'phone' => '670000901',
             'dial' => '237',
             'channel' => 'whatsapp',
-        ])->assertStatus(422);
+        ])->assertStatus(422)->assertJsonPath('message', 'Account already exists.');
         $this->postJson('/whatsapp-mai/login', [
             'phone' => '670000901',
             'dial' => '237',
             'password' => 'keep-me',
-        ])->assertStatus(422);
-        $this->assertGuest();
+        ])->assertOk();
+        $this->assertAuthenticatedAs($admin);
         $this->assertSame(1, (int) $admin->fresh()->role_id);
         $this->assertTrue(Hash::check('keep-me', $admin->fresh()->password));
     }
@@ -192,12 +225,17 @@ class MaiSignupTest extends TestCase
         $this->postJson('/whatsapp-mai/signup/code', [
             'phone' => '782024793',
             'dial' => '250',
-        ])->assertStatus(422);
+        ])->assertStatus(422)->assertJsonPath('message', 'Account already exists.');
         $this->postJson('/whatsapp-mai/signup/keep', [
             'phone' => '782024793',
             'dial' => '250',
-        ])->assertStatus(422);
-        $this->assertGuest();
+        ])->assertStatus(422)->assertJsonPath('message', 'Account already exists.');
+        $this->postJson('/whatsapp-mai/login', [
+            'phone' => '782024793',
+            'dial' => '250',
+            'password' => 'beyond-pass',
+        ])->assertOk();
+        $this->assertAuthenticatedAs($owner);
         $fresh = $owner->fresh();
         $this->assertSame('Nasrah', $fresh->name);
         $this->assertSame(2, (int) $fresh->role_id);
@@ -244,7 +282,7 @@ class MaiSignupTest extends TestCase
             'phone' => '670778788',
             'dial' => '237',
             'channel' => 'sms',
-        ])->assertStatus(422);
+        ])->assertStatus(422)->assertJsonPath('message', 'Account already exists.');
 
         $this->assertGuest();
         $fresh = $user->fresh();

@@ -19,7 +19,7 @@ class PersonalHub
     public function ensure(User $user)
     {
         $digits = preg_replace('/\D/', '', (string) $user->phone);
-        if (! preg_match('/^[1-9][0-9]{7,14}$/', $digits) || MaiBusinessLine::is($digits)) {
+        if (! preg_match('/^[1-9][0-9]{7,14}$/', $digits)) {
             return null;
         }
         $worker = 'p'.$digits;

@@ -54,7 +54,7 @@ class MaiWhatsAppController extends Controller
         if ($phone === '') {
             return response()->json(['status' => 'ERROR', 'error' => 'Enter the WhatsApp number with the country code.']);
         }
-        if (\App\Services\Mai\MaiBusinessLine::is($phone)) {
+        if ($this->foreignBusinessLine($user, $phone)) {
             return response()->json(['status' => 'ERROR', 'error' => 'Use your personal WhatsApp number. The business line stays separate.']);
         }
         if (! \App\Services\Mai\MaiPilot::allows($phone)) {
@@ -111,9 +111,6 @@ class MaiWhatsAppController extends Controller
         if (! $user) {
             return redirect()->route('whatsapp.mai.open');
         }
-        if (\App\Services\Mai\MaiBusinessLine::is($user->phone)) {
-            return redirect()->route('whatsapp.chats');
-        }
         $session = app(\App\Services\Mai\PersonalHub::class)->ensure($user);
         if (! $session) {
             return redirect()->route('whatsapp.mai.link');
@@ -133,9 +130,6 @@ class MaiWhatsAppController extends Controller
         $user = $this->person();
         if (! $user) {
             return redirect()->route('whatsapp.mai.open');
-        }
-        if (\App\Services\Mai\MaiBusinessLine::is($user->phone)) {
-            return redirect()->route('whatsapp.chats');
         }
         $session = app(\App\Services\Mai\PersonalHub::class)->ensure($user);
         if (! $session) {
@@ -181,14 +175,11 @@ class MaiWhatsAppController extends Controller
         if (! $user) {
             return redirect()->route('whatsapp.mai.open');
         }
-        if (\App\Services\Mai\MaiBusinessLine::is($user->phone)) {
-            return redirect()->route('whatsapp.chats')->with('not_permitted', 'The business WhatsApp stays on the server.');
-        }
         $digits = preg_replace('/\D/', '', (string) $user->phone);
         $session = $digits !== ''
             ? \App\Mai\MaiSession::where('worker_session_id', 'p'.$digits)->where('user_id', $user->id)->first()
             : null;
-        if ($session && ! \App\Services\Mai\MaiBusinessLine::is($session->phone_number ?: $session->expected_phone)) {
+        if ($session) {
             try {
                 app(MaiWhatsAppEngine::class)->forgetSession($session->phone_number ?: $session->expected_phone);
             } catch (\Throwable $e) {
@@ -208,9 +199,6 @@ class MaiWhatsAppController extends Controller
         $user = $this->person();
         if (! $user) {
             return redirect()->route('whatsapp.mai.open');
-        }
-        if (\App\Services\Mai\MaiBusinessLine::is($user->phone)) {
-            return redirect()->route('whatsapp.index');
         }
         $phone = app(\App\Services\Mai\MaiEntry::class)->phone($user);
         $state = $phone !== '' ? app(MaiWhatsAppEngine::class)->status($phone, false) : ['status' => 'NOT_CONNECTED'];
@@ -235,7 +223,7 @@ class MaiWhatsAppController extends Controller
         if (! preg_match('/^[1-9][0-9]{7,14}$/', $phone)) {
             return response()->json(['status' => 'ERROR', 'error' => 'Enter the WhatsApp number with the country code.']);
         }
-        if (\App\Services\Mai\MaiBusinessLine::is($phone)) {
+        if ($this->foreignBusinessLine($user, $phone)) {
             return response()->json(['status' => 'ERROR', 'error' => 'Use your personal WhatsApp number. The business line stays separate.']);
         }
         if (! \App\Services\Mai\MaiPilot::allows($phone)) {
@@ -333,6 +321,18 @@ class MaiWhatsAppController extends Controller
         return preg_match('/^[1-9][0-9]{7,14}$/', $digits) ? $digits : '';
     }
 
+    /**
+     * Another account cannot claim the company line. The person who holds it can.
+     */
+    protected function foreignBusinessLine($user, $phone)
+    {
+        if (! \App\Services\Mai\MaiBusinessLine::is($phone)) {
+            return false;
+        }
+
+        return ! \App\Services\Mai\MaiBusinessLine::is($this->accountPhone($user));
+    }
+
     protected function requestedPhone($user)
     {
         $asked = preg_replace('/\D/', '', (string) session('mai_link_phone'));
@@ -350,9 +350,6 @@ class MaiWhatsAppController extends Controller
         }
         $phone = preg_replace('/\D/', '', (string) (isset($state['phone']) ? $state['phone'] : ''));
         if ($phone === '' || substr($phone, -8) !== substr($expected, -8)) {
-            return false;
-        }
-        if (\App\Services\Mai\MaiBusinessLine::is($phone)) {
             return false;
         }
         if ($this->accountPhone($user) === '') {
@@ -388,7 +385,7 @@ class MaiWhatsAppController extends Controller
                 'error' => 'This WhatsApp is a different number.',
             ];
         }
-        if (($state['status'] ?? '') === 'CONNECTED' && \App\Services\Mai\MaiBusinessLine::is($phone)) {
+        if (($state['status'] ?? '') === 'CONNECTED' && $this->foreignBusinessLine($user, $phone)) {
             return [
                 'status' => 'ERROR',
                 'qr' => null,

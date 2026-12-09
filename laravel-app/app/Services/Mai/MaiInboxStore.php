@@ -22,9 +22,6 @@ class MaiInboxStore
         if (! $session || $session->provider !== MaiProviderRouter::MAI) {
             return null;
         }
-        if (MaiBusinessLine::is($session->phone_number) || MaiBusinessLine::is($session->expected_phone)) {
-            return null;
-        }
         $known = MaiInboundEvent::where('mai_session_id', $session->id)->where('event_id', $eventId)->first();
         if ($known) {
             return $known;

@@ -224,7 +224,7 @@ class CloudPortalController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
         $this->limitScannedLogin($user);
-        if (\App\Services\Mai\MaiBusinessLine::is($phone)) {
+        if (\App\Services\Mai\MaiBusinessLine::is($phone) && ! app(\App\Services\Cloud\CloudSignupOtp::class)->matches($phone)) {
             return redirect()->route('whatsapp.mai')->with('not_permitted', 'Use your personal WhatsApp number.');
         }
 
@@ -235,7 +235,7 @@ class CloudPortalController extends Controller
     {
         session(['mai_plan' => $request->input('mai_plan') === 'paid' ? 'paid' : 'trial']);
         $phone = \App\Support\CountryDialCodes::whatsappDigits($request->input('phone'), $request->input('dial'));
-        if (preg_match('/^[1-9][0-9]{7,14}$/', $phone) && ! \App\Services\Mai\MaiBusinessLine::is($phone)) {
+        if (preg_match('/^[1-9][0-9]{7,14}$/', $phone) && $this->ownerMayLink($phone)) {
             session(['mai_pair_phone' => preg_replace('/\D/', '', (string) $phone)]);
         }
         $id = $this->maiGuestId(true);
@@ -272,7 +272,7 @@ class CloudPortalController extends Controller
     {
         $id = $this->maiGuestId(true);
         $phone = \App\Support\CountryDialCodes::whatsappDigits($request->input('phone'), $request->input('dial'));
-        if (\App\Services\Mai\MaiBusinessLine::is($phone)) {
+        if (! $this->ownerMayLink($phone)) {
             return response()->json(['status' => 'ERROR', 'error' => 'Use your personal WhatsApp number. The business line stays separate.']);
         }
         if (! preg_match('/^[1-9][0-9]{7,14}$/', $phone)) {
@@ -304,6 +304,21 @@ class CloudPortalController extends Controller
         }
 
         return $this->maiGuestJson($state);
+    }
+
+    /**
+     * The company line can be linked after this phone proved the code, or by the account that already holds it.
+     */
+    protected function ownerMayLink($phone)
+    {
+        if (! \App\Services\Mai\MaiBusinessLine::is($phone)) {
+            return true;
+        }
+        if (app(\App\Services\Cloud\CloudSignupOtp::class)->matches($phone)) {
+            return true;
+        }
+
+        return \App\Services\Mai\MaiBusinessLine::is(optional(Auth::user())->phone);
     }
 
     protected function maiGuestId($create)
@@ -353,7 +368,7 @@ class CloudPortalController extends Controller
         if (! preg_match('/^[1-9][0-9]{7,14}$/', $phone)) {
             return null;
         }
-        if (\App\Services\Mai\MaiBusinessLine::is($phone)) {
+        if (! $this->ownerMayLink($phone)) {
             return response()->json([
                 'status' => 'ERROR',
                 'qr' => null,
@@ -733,9 +748,6 @@ class CloudPortalController extends Controller
         $account = \App\User::find($user);
         if (! $account) {
             return redirect()->route('whatsapp.mai')->with('not_permitted', 'This link does not match an account.');
-        }
-        if (in_array((int) $account->role_id, [1, 2], true)) {
-            return redirect()->route('whatsapp.mai')->with('not_permitted', 'Use the Beyond sign-in.');
         }
         Auth::login($account, false);
         $request->session()->regenerate();

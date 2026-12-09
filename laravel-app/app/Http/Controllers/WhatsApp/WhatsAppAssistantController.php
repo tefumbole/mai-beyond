@@ -288,7 +288,7 @@ class WhatsAppAssistantController extends Controller
     protected function ownsPersonalChat(WhatsAppConversation $conversation)
     {
         $user = Auth::user();
-        if (! $user || ! $conversation->mai_session_id || \App\Services\Mai\MaiBusinessLine::is($user->phone)) {
+        if (! $user || ! $conversation->mai_session_id) {
             return false;
         }
 
