@@ -104,19 +104,44 @@
         .an-pill { padding: 8px 10px; }
     }
     .an-compose.is-mai { color: #172033; }
-    .chats-app.is-announce { background: #eef2f8; }
-    .chats-app.is-announce .chats-thread { background: #eef2f8 !important; }
-    .chats-app.is-announce .chats-head.an-appbar {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 10px;
-        padding: 12px 16px;
-        background: #f7f8fb;
-        border-bottom: 0;
+    .chats-app.is-announce,
+    .chats-app.is-announce .chats-thread {
+        background: #eef1f6 !important;
+        background-image: none !important;
     }
-    .chats-app.is-announce .an-appbar h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.03em; color: #172033; }
+    .chats-app.is-announce .chats-head.an-appbar {
+        display: grid !important;
+        grid-template-columns: auto minmax(0, 1fr) auto !important;
+        align-items: center !important;
+        gap: 12px !important;
+        min-height: 72px;
+        padding: 14px 22px !important;
+        background: #f4f6fb !important;
+        color: #172033 !important;
+        border: 0 !important;
+        flex-wrap: nowrap !important;
+    }
+    .chats-app.is-announce .an-appbar .chats-head-person {
+        grid-column: 1;
+        width: auto !important;
+        max-width: none;
+        background: transparent !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        color: #172033 !important;
+        gap: 4px;
+    }
+    .chats-app.is-announce .an-appbar .chat-back { color: #172033 !important; width: 36px; height: 36px; min-width: 36px; }
+    .chats-app.is-announce .an-appbar h2 {
+        margin: 0 !important;
+        font-size: 22px !important;
+        font-weight: 800 !important;
+        letter-spacing: -.03em;
+        color: #172033 !important;
+        white-space: nowrap !important;
+    }
     .chats-app.is-announce .an-toast {
+        grid-column: 2;
         justify-self: center;
         display: inline-flex;
         align-items: center;
@@ -125,7 +150,7 @@
         background: #e8f8ef;
         color: #147a45;
         border-radius: 999px;
-        padding: 8px 10px 8px 12px;
+        padding: 8px 10px 8px 14px;
         font-size: 14px;
         font-weight: 700;
     }
@@ -133,35 +158,74 @@
         border: 0; background: transparent; color: #147a45; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px;
     }
     .chats-app.is-announce .an-back {
-        display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px;
-        border-radius: 999px; background: #fff; color: #172033; border: 1px solid #e4e8f0;
-        font-weight: 700; text-decoration: none; white-space: nowrap;
+        grid-column: 3;
+        justify-self: end;
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: #fff !important;
+        color: #172033 !important;
+        border: 1px solid #e4e8f0;
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: none;
+        white-space: nowrap;
     }
-    .an-compose.is-mai .an-page-card {
-        border: 1px solid #e7ebf3;
-        border-radius: 22px;
-        box-shadow: 0 10px 30px rgba(23, 32, 51, .05);
+    .an-compose.is-mai .an-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+        gap: 20px !important;
+        align-items: start;
+    }
+    .an-compose.is-mai.is-embedded { width: min(1120px, calc(100% - 40px)); margin: 18px auto 36px; }
+    .an-compose.is-mai .an-page-card,
+    .an-compose.is-mai #an-sendto {
+        border: 1px solid #e6ebf2;
+        border-radius: 20px;
+        box-shadow: 0 10px 28px rgba(23, 32, 51, .05);
         padding: 22px;
+        background: #fff;
+        margin: 0;
     }
-    .an-compose.is-mai .an-card-title { display: flex; align-items: center; gap: 8px; color: #172033; font-size: 18px; font-weight: 800; }
-    .an-compose.is-mai .an-card-title i { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #eef3ff; color: #2454d6; font-style: normal; font-size: 15px; }
-    .an-compose.is-mai .an-label { color: #3c465c; font-weight: 700; }
-    .an-compose.is-mai .an-field { border-radius: 12px; border-color: #e3e8f1; background: #fff; min-height: 46px; }
+    .an-compose.is-mai #an-rail { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+    .an-compose.is-mai #an-sendto { margin: 0; }
+    .an-compose.is-mai .an-card-title { display: flex; align-items: center; gap: 10px; color: #172033; font-size: 18px; font-weight: 800; margin: 0 0 16px; }
+    .an-compose.is-mai .an-ico {
+        width: 32px; height: 32px; border-radius: 10px; flex: none;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: #e8f8ef center / 18px 18px no-repeat;
+    }
+    .an-compose.is-mai .an-ico-mail { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316a34a' stroke-width='1.8'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='m4 7 8 6 8-6'/%3E%3C/svg%3E"); }
+    .an-compose.is-mai .an-ico-people { background-color: #eef3ff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232454d6' stroke-width='1.8'%3E%3Ccircle cx='9' cy='8' r='3'/%3E%3Cpath d='M3.5 19a5.5 5.5 0 0 1 11 0'/%3E%3Ccircle cx='17' cy='9' r='2.2'/%3E%3Cpath d='M16 19a4.5 4.5 0 0 1 4.5-4'/%3E%3C/svg%3E"); }
+    .an-compose.is-mai .an-ico-send { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316a34a' stroke-width='1.8'%3E%3Cpath d='M21 3 10 14'/%3E%3Cpath d='m21 3-7 18-4-7-7-4z'/%3E%3C/svg%3E"); }
+    .an-compose.is-mai .an-label { color: #3c465c; font-weight: 700; font-size: 13px; }
+    .an-compose.is-mai .an-field { border-radius: 12px; border: 1px solid #e3e8f1; background: #fff; min-height: 46px; color: #172033; }
     .an-compose.is-mai .an-ph { background: #eef3ff; color: #2454d6; border-color: transparent; border-radius: 8px; font-weight: 700; }
-    .an-compose.is-mai .an-audience { background: #f2f4f8; color: #3c465c; border-radius: 10px; min-height: 36px; }
-    .an-compose.is-mai .an-audience.active { background: #2454d6; color: #fff; box-shadow: none; }
-    .an-compose.is-mai #an-sendto { background: #fff; border: 1px solid #e7ebf3; border-radius: 22px; padding: 18px; box-shadow: 0 10px 30px rgba(23, 32, 51, .05); margin-bottom: 14px; }
+    .an-compose.is-mai .an-audience { background: #f2f4f8; color: #3c465c; border-radius: 10px; min-height: 36px; padding: 6px 14px; margin: 0 6px 0 0; }
+    .an-compose.is-mai .an-audience.active { background: #1e2a44; color: #fff; box-shadow: none; }
+    .an-compose.is-mai .an-rsearch,
+    .an-compose.is-mai .an-csearch { flex: 1 1 100% !important; width: 100% !important; min-width: 0 !important; }
+    .an-compose.is-mai .an-rselect-all,
+    .an-compose.is-mai .an-rdeselect-all,
+    .an-compose.is-mai .an-cselect-all,
+    .an-compose.is-mai .an-cdeselect-all {
+        width: auto !important; flex: 0 0 auto; min-height: 36px; padding: 0 14px;
+        border: 1px solid #e3e8f1; border-radius: 10px; background: #fff; color: #172033; font-weight: 700;
+    }
     .an-compose.is-mai .an-switch {
         display: flex; align-items: center; justify-content: space-between; gap: 12px;
-        width: 100%; margin: 0 0 12px; padding: 4px 0; background: transparent; color: #172033;
-        font-weight: 700; text-align: left; border: 0; min-height: 36px;
+        width: 100%; margin: 0 0 14px; padding: 2px 0; background: transparent; color: #172033;
+        font-weight: 700; text-align: left; border: 0; min-height: 36px; cursor: pointer;
     }
     .an-compose.is-mai button.an-switch,
     .an-compose.is-mai button.an-switch.active,
     .an-compose.is-mai label.an-switch {
-        background: transparent; color: #172033; box-shadow: none; border-radius: 0; padding: 4px 0;
+        background: transparent; color: #172033; box-shadow: none; border-radius: 0; padding: 2px 0;
         width: 100%; display: flex; justify-content: space-between; align-items: center;
     }
+    .an-compose.is-mai .an-switch span { display: inline-flex; align-items: center; gap: 8px; }
+    .an-compose.is-mai .an-switch::before { content: none !important; }
     .an-compose.is-mai .an-switch::after {
         content: ""; width: 44px; height: 26px; border-radius: 999px; flex: none;
         background: #d5dbe6 radial-gradient(circle at 13px 50%, #fff 7px, transparent 8px);
@@ -169,29 +233,60 @@
     .an-compose.is-mai .an-switch.active::after {
         background: #16a34a radial-gradient(circle at 31px 50%, #fff 7px, transparent 8px);
     }
-    .an-compose.is-mai .an-switch::before { content: none; }
-    .an-compose.is-mai .an-send-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .an-compose.is-mai .an-send-opt { margin: 0; border-radius: 12px; text-align: center; background: #f3f5f8; border-color: transparent; color: #3c465c; }
+    .an-compose.is-mai #an-broadcast,
+    .an-compose.is-mai #an-personalized,
+    .an-compose.is-mai .an-switch input,
+    .an-compose.is-mai #an-schedule-at { display: none !important; }
+    .an-compose.is-mai .an-send-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 0; }
+    .an-compose.is-mai .an-send-opt { margin: 0; border-radius: 12px; text-align: center; background: #f3f5f8; border-color: transparent; color: #3c465c; min-height: 42px; display: flex; align-items: center; justify-content: center; }
     .an-compose.is-mai .an-send-opt.active { background: #d9f5e5; color: #127a45; border-color: transparent; }
-    .an-compose.is-mai .an-when { display: none; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .an-compose.is-mai .an-when.is-on { display: grid; }
+    .an-compose.is-mai .an-when { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .an-compose.is-mai #an-date,
+    .an-compose.is-mai #an-time { padding-left: 38px; background-repeat: no-repeat; background-position: 12px center; background-size: 16px 16px; }
+    .an-compose.is-mai #an-date { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='1.8'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E"); }
+    .an-compose.is-mai #an-time { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M12 8v5l3 2'/%3E%3C/svg%3E"); }
     .an-compose.is-mai .an-btn-primary {
-        background: #16a34a; border-radius: 14px; min-height: 52px; font-size: 16px; box-shadow: none;
+        display: flex; align-items: center; gap: 8px;
+        background: #16a34a; border-radius: 14px; min-height: 52px; font-size: 16px; font-weight: 800; color: #fff; box-shadow: none;
+    }
+    .an-compose.is-mai .an-btn-primary::before {
+        content: ""; width: 18px; height: 18px; flex: none;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8'%3E%3Cpath d='M21 3 10 14'/%3E%3Cpath d='m21 3-7 18-4-7-7-4z'/%3E%3C/svg%3E") center / contain no-repeat;
     }
     .an-compose.is-mai .an-btn-outline { border-radius: 10px; border: 1px solid #e3e8f1; background: #fff; color: #172033; min-height: 38px; font-weight: 700; }
-    .an-compose.is-mai #an-people-box > .d-flex:first-child { display: none !important; }
-    .an-compose.is-mai #an-rail .an-info,
+    .an-compose.is-mai #an-people-box > .d-flex:first-child,
+    .an-compose.is-mai p.text-muted,
+    .an-compose.is-mai .an-info,
     .an-compose.is-mai #an-personalize-help,
-    .an-compose.is-mai #an-broadcast-help { display: none; }
-    @media (max-width: 800px) {
-        .chats-app.is-announce .chats-head.an-appbar { grid-template-columns: auto 1fr; padding: 10px 12px; }
-        .chats-app.is-announce .an-toast { grid-column: 1 / -1; justify-self: stretch; order: 3; }
-        .chats-app.is-announce .an-appbar h2 { font-size: 18px; }
-        .an-compose.is-mai.is-embedded { width: 100%; margin: 0; padding: 0 10px calc(16px + env(safe-area-inset-bottom)); }
+    .an-compose.is-mai #an-broadcast-help { display: none !important; }
+    .an-compose.is-mai .an-file { border: 1px dashed #d5dbe6; border-radius: 14px; padding: 14px; background: #fff; }
+    .an-compose.is-mai .an-file-cap { font-size: 13px; font-weight: 700; color: #3c465c; margin-bottom: 10px; }
+    .an-compose.is-mai .an-file-row { display: flex; align-items: center; gap: 10px; margin: 0; min-width: 0; }
+    .an-compose.is-mai .an-file-btn {
+        display: inline-flex; align-items: center; gap: 6px; flex: none;
+        min-height: 36px; padding: 0 12px; border: 1px solid #e3e8f1; border-radius: 10px;
+        background: #fff; color: #172033; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .an-compose.is-mai .an-file-name { flex: 1; min-width: 0; color: #6b7280; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .an-compose.is-mai .an-file-max { flex: none; color: #6b7280; font-size: 12px; }
+    .an-compose.is-mai .an-file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .an-compose.is-mai hr { border: 0; border-top: 1px solid #e6ebf2; margin: 16px 0; }
+    @media (max-width: 900px) {
+        .an-compose.is-mai .an-layout { grid-template-columns: minmax(0, 1fr) !important; display: grid !important; }
+        .chats-app.is-announce .chats-head.an-appbar { padding: 10px 12px !important; min-height: 60px; }
+        .chats-app.is-announce .an-appbar h2 { font-size: 18px !important; }
+        .chats-app.is-announce .an-toast { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+        .chats-app.is-announce .an-appbar .an-back { grid-row: 1; }
+        .an-compose.is-mai.is-embedded { width: 100%; margin: 0; padding: 0 12px calc(16px + env(safe-area-inset-bottom)); }
         .an-compose.is-mai .an-page-card,
-        .an-compose.is-mai #an-sendto { padding: 14px; border-radius: 18px; }
+        .an-compose.is-mai #an-sendto { padding: 16px; }
+        .an-compose.is-mai .an-field,
+        .an-compose.is-mai textarea.an-field { font-size: 16px; }
+    }
+    @media (max-width: 420px) {
         .an-compose.is-mai .an-send-row,
-        .an-compose.is-mai .an-when.is-on { grid-template-columns: 1fr; }
+        .an-compose.is-mai .an-when { grid-template-columns: 1fr !important; }
+        .chats-app.is-announce .an-back { padding: 0 12px; }
     }
 </style>
 
@@ -206,7 +301,7 @@
             <div class="an-layout">
                 <div class="an-page-card">
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap" style="gap:8px;">
-                        <h5 class="mb-0 an-card-title">@if(!empty($clientBook))<i aria-hidden="true">✉</i> Compose letter @else Message @endif</h5>
+                        <h5 class="mb-0 an-card-title">@if(!empty($clientBook))<i class="an-ico an-ico-mail" aria-hidden="true"></i> Compose letter @else Message @endif</h5>
                         @if(empty($clientBook))
                         <div>
                             <label class="an-label mb-0">Template</label>
@@ -270,7 +365,7 @@
 
                     <div class="form-group mb-0" id="an-sendto">
                         <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap:8px;">
-                            <label class="an-label an-card-title mb-0">@if(!empty($clientBook))<i aria-hidden="true">☺</i>@endif Recipients <span id="an-count">0</span> selected</label>
+                            <label class="an-label an-card-title mb-0">@if(!empty($clientBook))<i class="an-ico an-ico-people" aria-hidden="true"></i>@endif Recipients <span id="an-count">0</span> selected</label>
                         </div>
                         <div class="mb-3">
                             <button type="button" class="an-pill active an-audience" data-audience="people">People</button>
@@ -393,24 +488,47 @@
                         <p class="text-muted small mb-0">{{ !empty($clientBook) ? 'If you type a footer, that is the only sign-off.' : 'If you type a footer, that is the only sign-off. Leave it blank to use '.\App\Support\WhatsAppMessage::companyName().'.' }}</p>
                     </div>
 
+                    @if(!empty($clientBook))
+                    <div class="an-file">
+                        <div class="an-file-cap">Attachments (max 10 MB)</div>
+                        <label class="an-file-row">
+                            <span class="an-file-btn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m21 12-8.5 8.5a5 5 0 0 1-7-7L13 6a3.5 3.5 0 0 1 5 5l-7.5 7.5a2 2 0 0 1-3-3L15 8"/></svg>
+                                Choose File
+                            </span>
+                            <span class="an-file-name" id="an-file-name">No file selected</span>
+                            <span class="an-file-max">Max 10 MB</span>
+                            <input type="file" name="attachment" id="an-file" accept=".pdf,image/*,video/*,audio/*" class="an-file-input">
+                        </label>
+                    </div>
+                    @else
                     <div class="an-drop">
                         <div class="mb-2">Attachments (max 10MB)</div>
                         <input type="file" name="attachment" accept=".pdf,image/*,video/*,audio/*" class="an-field">
                     </div>
+                    @endif
                 </div>
 
                 <div id="an-rail">
                     <div class="an-page-card an-delivery">
-                        <h5 class="an-card-title"><i aria-hidden="true">➤</i> Delivery</h5>
+                        <h5 class="an-card-title"><i class="an-ico an-ico-send" aria-hidden="true"></i> Delivery</h5>
                         <label class="an-switch active" style="cursor:default;">
-                            <span>Send via WhatsApp</span>
-                            <input type="checkbox" checked disabled class="d-none">
+                            <span>
+                                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#25d366"/><path fill="#fff" d="M17.5 14.8c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.7.9-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7 7 0 0 1-1.3-1.6c-.1-.2 0-.4.1-.5l.4-.5.1-.2a.4.4 0 0 0 0-.4c0-.1-.5-1.3-.7-1.7s-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.8 11.8 0 0 0 4.4 4c.6.2 1.1.2 1.5.1a2.5 2.5 0 0 0 1.6-1.1 2 2 0 0 0 .1-1.2c-.1-.1-.3-.2-.5-.3z"/></svg>
+                                Send via WhatsApp
+                            </span>
                         </label>
-                        <button type="button" class="an-pill an-switch mt-2" id="an-broadcast-btn"><span>Broadcast</span></button>
-                        <input type="checkbox" name="broadcast" id="an-broadcast" value="1" class="d-none">
+                        <button type="button" class="an-pill an-switch mt-2" id="an-broadcast-btn"><span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#172033" stroke-width="1.8" aria-hidden="true"><path d="M4 10a8 8 0 0 1 16 0"/><path d="M7 10a5 5 0 0 1 10 0"/><circle cx="12" cy="16" r="1.2" fill="#172033" stroke="none"/></svg>
+                            Broadcast
+                        </span></button>
+                        <input type="checkbox" name="broadcast" id="an-broadcast" value="1" hidden>
                         <div class="an-info" id="an-broadcast-help">The same message goes to each person separately, without a name. A selected group sends to its members, not into the group chat.</div>
-                        <button type="button" class="an-pill an-switch mt-2" id="an-personalize-btn"><span>Personalize each message</span></button>
-                        <input type="checkbox" name="personalized" id="an-personalized" value="1" class="d-none">
+                        <button type="button" class="an-pill an-switch mt-2" id="an-personalize-btn"><span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#172033" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 19a7 7 0 0 1 14 0"/></svg>
+                            Personalize each message
+                        </span></button>
+                        <input type="checkbox" name="personalized" id="an-personalized" value="1" hidden>
                         <div class="an-info" id="an-personalize-help">Each person is greeted as Dear and their name. Turn this on to add a title in the preview, for example Pastor John or Dr. Bolla.</div>
                         <div class="an-info">Messages go out one person every 5 seconds so WhatsApp does not block the account.</div>
                         <button type="button" class="an-btn-outline mt-2" id="an-preview-btn" style="display:none;">Preview messages</button>
@@ -419,10 +537,10 @@
                             <div class="an-send-opt" data-mode="schedule">Schedule for later</div>
                         </div>
                         <div class="an-when" id="an-when">
-                            <input type="date" id="an-date" class="an-field" aria-label="Date">
-                            <input type="time" id="an-time" class="an-field" aria-label="Time">
+                            <input type="date" id="an-date" class="an-field" aria-label="Date" value="{{ date('Y-m-d') }}">
+                            <input type="time" id="an-time" class="an-field" aria-label="Time" value="12:30">
                         </div>
-                        <input type="datetime-local" name="schedule_at" id="an-schedule-at" class="an-field d-none mt-2">
+                        <input type="datetime-local" name="schedule_at" id="an-schedule-at" class="an-field mt-2" hidden>
                         @if(empty($clientBook))
                         <div class="mt-3">
                             <label class="an-label">Reminders</label>
@@ -439,7 +557,7 @@
                         </div>
                         @endif
                         <div class="mt-3 d-flex flex-column" style="gap:8px;">
-                            <button type="submit" class="an-btn-primary" style="justify-content:center;padding:12px;">➤ Send now</button>
+                            <button type="submit" class="an-btn-primary" style="justify-content:center;padding:12px;">Send now</button>
                         </div>
                     </div>
                 </div>
@@ -483,6 +601,11 @@ window.AN_PRESELECT = @json([
     var sendTo = document.getElementById('an-sendto');
     var rail = document.getElementById('an-rail');
     if (sendTo && rail) rail.insertBefore(sendTo, rail.firstChild);
+    var fileInput = document.getElementById('an-file');
+    var fileName = document.getElementById('an-file-name');
+    if (fileInput && fileName) fileInput.addEventListener('change', function () {
+        fileName.textContent = (fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : 'No file selected';
+    });
     var searchTimers = {};
     var csrf = document.querySelector('meta[name="csrf-token"]')
         ? document.querySelector('meta[name="csrf-token"]').getAttribute('content')
@@ -855,10 +978,10 @@ window.AN_PRESELECT = @json([
             var when = document.getElementById('an-when');
             var schedule = document.getElementById('an-schedule-at');
             var split = !!(window.AN_MAI && when);
-            if (when) when.classList.toggle('is-on', mode === 'schedule' && split);
-            if (schedule) schedule.classList.toggle('d-none', mode !== 'schedule' || split);
+            if (when && !window.AN_MAI) when.classList.toggle('is-on', mode === 'schedule');
+            if (schedule && !split) schedule.hidden = mode !== 'schedule';
             var submit = document.querySelector('#an-form button[type=submit]');
-            if (window.AN_MAI) submit.textContent = mode === 'schedule' ? 'Schedule' : '➤ Send now';
+            if (window.AN_MAI) submit.textContent = mode === 'schedule' ? 'Schedule' : 'Send now';
             else submit.innerHTML = mode === 'schedule'
                 ? '<i class="dripicons-clock"></i> Schedule'
                 : '<i class="dripicons-rocket"></i> Send Now';
@@ -869,8 +992,10 @@ window.AN_PRESELECT = @json([
         var date = document.getElementById('an-date');
         var time = document.getElementById('an-time');
         var schedule = document.getElementById('an-schedule-at');
-        if (!window.AN_MAI || !date || !time || !schedule || !date.value) return;
-        schedule.value = date.value + 'T' + (time.value || '09:00');
+        var mode = document.getElementById('an-send-mode');
+        if (!window.AN_MAI || !date || !schedule || !mode) return;
+        if (mode.value !== 'schedule' || !date.value) { schedule.value = ''; return; }
+        schedule.value = date.value + 'T' + ((time && time.value) || '09:00');
     });
 
     var reminderBtn = document.getElementById('an-add-reminder');
