@@ -2235,6 +2235,13 @@ window.addEventListener('pageshow', function (event) {
     var filters = document.getElementById('chatFilters');
     var none = document.getElementById('chatNone');
     var filter = @json($pane === 'chats' ? $listFilter : 'all');
+    var onChatList = @json($pane === 'chats');
+    if (!onChatList) {
+        try {
+            sessionStorage.removeItem('chatListQuery');
+            sessionStorage.removeItem('chatListFilter');
+        } catch (e) {}
+    }
     var savedListScroll = 0;
     var openId = {{ $openId }};
     var listPage = @json(route($hubRoute));
@@ -3234,14 +3241,15 @@ window.addEventListener('pageshow', function (event) {
         } catch (e) {}
     }
     function restoreList() {
+        if (!onChatList && search) search.value = '';
         try {
-            var keptQuery = sessionStorage.getItem('chatListQuery');
+            var keptQuery = onChatList ? sessionStorage.getItem('chatListQuery') : '';
             var keptScroll = sessionStorage.getItem('chatListScroll');
-            if (search && keptQuery !== null) search.value = keptQuery;
-            if (keptScroll !== null) savedListScroll = parseInt(keptScroll, 10) || 0;
+            if (search && keptQuery) search.value = keptQuery;
+            if (onChatList && keptScroll !== null) savedListScroll = parseInt(keptScroll, 10) || 0;
         } catch (e) {}
         applyList();
-        if (list) list.scrollTop = savedListScroll;
+        if (list && onChatList) list.scrollTop = savedListScroll;
     }
     function showChatList(fromHistory) {
         var app = document.querySelector('.chats-app');
