@@ -16,6 +16,11 @@
             : strtoupper(str_replace('_', ' ', optional($beyondUser)->role ?: 'USER'));
         $headerInitial = $headerName !== '' ? mb_strtoupper(mb_substr($headerName, 0, 1)) : 'U';
         $shortName = \Illuminate\Support\Str::limit($headerName, 18, '…');
+        $maiSite = \App\Support\MaiHost::is();
+        if ($maiSite) {
+            $siteTitle = 'Whats MAI';
+            $headerRole = '';
+        }
     @endphp
     <title>@yield('title', $siteTitle) | {{ $siteTitle }}</title>
     <meta name="description" content="@yield('meta_description', 'Beyond Enterprise — IT consultancy, networks, CCTV security, and professional sound/screen/lighting solutions.')">
@@ -344,6 +349,9 @@
             $navLinks[] = $navDefs[$navKey];
         }
     }
+    if (! empty($maiSite)) {
+        $navLinks = [];
+    }
     $currentUrl = url()->current();
 @endphp
 
@@ -395,6 +403,7 @@
         </nav>
 
         <div class="hidden lg:flex items-center gap-2 xl:gap-3 shrink-0">
+            @if (empty($maiSite))
             <div class="flex items-center gap-1 text-xs font-semibold">
                 <span class="bg-brand-gold text-brand-blue px-2 py-1 rounded">EN</span>
                 <a href="#" class="text-white hover:text-brand-gold px-2 py-1 border border-white/20 rounded">FR</a>
@@ -406,6 +415,7 @@
             <a href="https://mail.hostinger.com" target="_blank" rel="noopener" class="text-white hover:text-brand-gold transition-colors" title="Webmail">
                 <i data-lucide="mail" class="w-5 h-5"></i>
             </a>
+            @endif
 
             @if ($headerUser)
                 <div class="relative" @click.outside="userMenu = false">
@@ -416,7 +426,9 @@
                         </span>
                         <span class="hidden xl:flex flex-col leading-tight min-w-0">
                             <span class="text-white font-semibold text-sm truncate max-w-[140px]">{{ $shortName }}</span>
+                            @if ($headerRole !== '')
                             <span class="text-brand-gold text-[11px] font-bold tracking-wide uppercase">{{ $headerRole }}</span>
+                            @endif
                         </span>
                         <i data-lucide="chevron-down" class="w-4 h-4 text-sky-200/90 shrink-0"></i>
                     </button>
@@ -424,7 +436,8 @@
                          class="absolute right-0 mt-2 w-56 rounded-lg bg-white shadow-xl border border-gray-100 py-1 z-50">
                         <div class="px-4 py-2.5 text-sm font-bold text-gray-800">My Account</div>
                         <div class="border-t border-gray-100"></div>
-                        @if ($isAdminSession)
+                        @if (! empty($maiSite))
+                        @elseif ($isAdminSession)
                             <a href="{{ url('/admin') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-800 hover:bg-gray-50">
                                 <i data-lucide="layout-grid" class="w-4 h-4 text-gray-700"></i> Admin Dashboard
                             </a>
@@ -436,7 +449,7 @@
                                 <i data-lucide="user" class="w-4 h-4 text-gray-700"></i> My Profile
                             </a>
                         @endif
-                        <form method="POST" action="{{ $isAdminSession ? route('logout') : route('beyond.logout') }}" @click.stop>
+                        <form method="POST" action="{{ (! empty($maiSite) || $isAdminSession) ? route('logout') : route('beyond.logout') }}" @click.stop>
                             @csrf
                             <button type="submit" class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50">
                                 <i data-lucide="log-out" class="w-4 h-4"></i> Logout
@@ -445,14 +458,14 @@
                     </div>
                 </div>
             @else
-                <a href="{{ url('/login') }}" class="bg-brand-dark border border-brand-gold text-brand-gold hover:bg-brand-gold hover:text-brand-blue font-medium transition-all rounded-md px-4 py-2 flex items-center gap-2">
+                <a href="{{ ! empty($maiSite) ? route('whatsapp.mai.open') : url('/login') }}" class="bg-brand-dark border border-brand-gold text-brand-gold hover:bg-brand-gold hover:text-brand-blue font-medium transition-all rounded-md px-4 py-2 flex items-center gap-2">
                     <i data-lucide="log-in" class="w-4 h-4"></i> Login
                 </a>
             @endif
         </div>
 
         @if (!$headerUser)
-            <a href="{{ url('/login') }}" class="mobile-login-link lg:hidden">Login</a>
+            <a href="{{ ! empty($maiSite) ? route('whatsapp.mai.open') : url('/login') }}" class="mobile-login-link lg:hidden">Login</a>
         @endif
         <button type="button" @click="open = !open" class="mobile-menu-btn lg:hidden" :aria-expanded="open ? 'true' : 'false'" aria-label="Menu">
             <i data-lucide="menu" class="w-6 h-6" x-show="!open"></i>
@@ -476,20 +489,23 @@
             @endforeach
         </nav>
         <div class="mobile-nav-actions">
+            @if (empty($maiSite))
             <a href="tel:+237675321739" class="text-brand-blue bg-brand-gold">Call +237 675 321 739</a>
             <a href="https://wa.me/237675321739" class="text-white border border-white/30">WhatsApp</a>
+            @endif
             @if ($headerUser)
-                @if ($isAdminSession)
+                @if (! empty($maiSite))
+                @elseif ($isAdminSession)
                     <a href="{{ url('/admin') }}" class="text-brand-blue bg-white">Admin Dashboard</a>
                 @else
                     <a href="{{ url('/user/profile') }}" class="text-brand-blue bg-white">My Profile</a>
                 @endif
-                <form method="POST" action="{{ $isAdminSession ? route('logout') : route('beyond.logout') }}">
+                <form method="POST" action="{{ (! empty($maiSite) || $isAdminSession) ? route('logout') : route('beyond.logout') }}">
                     @csrf
                     <button type="submit" class="w-full border border-red-300/60 text-red-200 bg-transparent">Logout</button>
                 </form>
             @else
-                <a href="{{ url('/login') }}" class="text-brand-gold border border-brand-gold">Login</a>
+                <a href="{{ ! empty($maiSite) ? route('whatsapp.mai.open') : url('/login') }}" class="text-brand-gold border border-brand-gold">Login</a>
             @endif
         </div>
     </div>
@@ -501,14 +517,20 @@
 
 <footer class="bey-foot mt-auto">
     <div class="bey-foot-copy">
+        @if (! empty($maiSite))
+        <span class="bey-foot-rights">© {{ date('Y') }} Whats MAI</span>
+        @else
         <span class="bey-foot-rights">© {{ date('Y') }} Beyond Enterprise. All rights reserved.</span>
         <span class="bey-foot-dev">Developed By: Sr. Engr. Tefu R. Mbole</span>
         <span class="bey-foot-phone"><a href="https://wa.me/237675321739" target="_blank" rel="noopener">+237 675 321 739</a></span>
         <span class="bey-foot-ver">{{ \App\Support\AppVersion::bcl() }}</span>
+        @endif
     </div>
 </footer>
 
+@if (empty($maiSite))
 @include('beyond.partials.mbole_ai_widget')
+@endif
 
 <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>

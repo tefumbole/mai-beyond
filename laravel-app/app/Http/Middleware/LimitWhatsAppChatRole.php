@@ -33,7 +33,7 @@ class LimitWhatsAppChatRole
         if ($this->allowed($path)) {
             return $next($request);
         }
-        if ((int) $user->role_id !== 1) {
+        if ((int) $user->role_id !== 1 || \App\Support\MaiHost::is($request)) {
             return redirect('/whatsapp-mai/inbox');
         }
 

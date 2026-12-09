@@ -25,13 +25,8 @@ class MaiPersonalSite
     protected function allowed($request)
     {
         foreach ([
-            'login', 'logout', 'password', 'user',
-            'whatsapp-mai', 'cloud/register', 'cloud/login',
-            'admin/whatsapp', 'admin/announcements',
-            'products', 'sales', 'pos', 'quotations', 'quotation-approval', 'quotation-view',
-            'expenses', 'expense_categories', 'wealth/expenses',
-            'letters', 'customer', 'customer_group', 'warehouse', 'tax', 'category', 'brand', 'unit', 'biller',
-            'sale/scan', 'quotation/scan', 'verify/invoice', 'setting/pos_setting',
+            'logout',
+            'whatsapp-mai',
             'css', 'js', 'branding', 'public', 'images', 'fonts', 'vendor',
         ] as $prefix) {
             if ($request->is($prefix) || $request->is($prefix.'/*')) {

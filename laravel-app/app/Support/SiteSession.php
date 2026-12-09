@@ -8,8 +8,8 @@ use Symfony\Component\HttpFoundation\Response;
 class SiteSession
 {
     /**
-     * One browser login covers beyondtechworld.com and its subdomains.
-     * A link opened on this site then keeps the same session.
+     * Each site keeps its own login.
+     * A cookie for one host is not sent to the other.
      */
     public static function apply($host)
     {
@@ -22,31 +22,16 @@ class SiteSession
             $lifetime = 60 * 24 * 30;
         }
         $mai = strtolower((string) config('cloud.mai_customer.host', 'mai.beyondtechworld.com'));
-        if ($host === $mai) {
-            config([
-                'session.cookie' => 'mai_session',
-                'session.domain' => null,
-                'session.secure' => true,
-                'session.same_site' => 'lax',
-                'session.expire_on_close' => false,
-                'session.lifetime' => $lifetime,
-            ]);
-            if (app()->bound('cookie')) {
-                app('cookie')->setDefaultPathAndDomain('/', null, true, 'lax');
-            }
-
-            return true;
-        }
         config([
-            'session.cookie' => 'beyond_site_session',
-            'session.domain' => '.beyondtechworld.com',
+            'session.cookie' => $host === $mai ? 'mai_session' : 'beyond_site_session',
+            'session.domain' => null,
             'session.secure' => true,
             'session.same_site' => 'lax',
             'session.expire_on_close' => false,
             'session.lifetime' => $lifetime,
         ]);
         if (app()->bound('cookie')) {
-            app('cookie')->setDefaultPathAndDomain('/', '.beyondtechworld.com', true, 'lax');
+            app('cookie')->setDefaultPathAndDomain('/', null, true, 'lax');
         }
 
         return true;
@@ -96,6 +81,27 @@ class SiteSession
 
         return $host === 'beyondtechworld.com'
             || (strlen($host) > 20 && substr($host, -20) === '.beyondtechworld.com');
+    }
+
+    /**
+     * Remove a login cookie that used to cover every subdomain.
+     * The browser otherwise sends that company login to Whats MAI.
+     */
+    public static function dropShared(Response $response)
+    {
+        foreach ([
+            'beyond_site_session',
+            'beyond_enterprise_session',
+            'laravel_session',
+            'mai_session',
+            'remember_web_'.sha1(\Illuminate\Auth\SessionGuard::class),
+            'remember_beyond_'.sha1(\Illuminate\Auth\SessionGuard::class),
+            'XSRF-TOKEN',
+        ] as $name) {
+            $response->headers->setCookie(new Cookie($name, '', 1, '/', '.beyondtechworld.com', true, $name !== 'XSRF-TOKEN', false, 'lax'));
+        }
+
+        return $response;
     }
 
     /**

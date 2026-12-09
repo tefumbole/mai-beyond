@@ -24,13 +24,13 @@ class SiteSessionTest extends TestCase
 
         $this->assertTrue(SiteSession::apply('beyondtechworld.com'));
         $this->assertSame('beyond_site_session', config('session.cookie'));
-        $this->assertSame('.beyondtechworld.com', config('session.domain'));
+        $this->assertNull(config('session.domain'));
 
         $response = new \Illuminate\Http\Response('ok');
-        SiteSession::dropHostOnly($response);
+        SiteSession::dropShared($response);
         $cleared = false;
         foreach ($response->headers->getCookies() as $cookie) {
-            if ($cookie->getName() === 'beyond_site_session' && ($cookie->getDomain() === null || $cookie->getDomain() === '') && $cookie->isSecure()) {
+            if ($cookie->getName() === 'beyond_site_session' && $cookie->getDomain() === '.beyondtechworld.com' && $cookie->getExpiresTime() < time()) {
                 $cleared = true;
             }
         }
@@ -45,13 +45,18 @@ class SiteSessionTest extends TestCase
         $page = $this->get('http://mai.beyondtechworld.com/whatsapp-mai');
         $page->assertOk();
         $shared = false;
+        $clearedParent = false;
         foreach ($page->headers->getCookies() as $cookie) {
             $domain = $cookie->getDomain();
             if ($cookie->getName() === 'XSRF-TOKEN' && ($domain === null || $domain === '') && $cookie->getExpiresTime() > time() + (60 * 60 * 24 * 20)) {
                 $shared = true;
             }
-            $this->assertFalse($cookie->getName() === 'beyond_site_session' && $domain === '.beyondtechworld.com');
+            if ($cookie->getName() === 'beyond_site_session' && $domain === '.beyondtechworld.com') {
+                $this->assertTrue($cookie->getExpiresTime() < time());
+                $clearedParent = true;
+            }
         }
         $this->assertTrue($shared);
+        $this->assertTrue($clearedParent);
     }
 }

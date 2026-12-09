@@ -32,14 +32,15 @@ class MaiSeparateSiteTest extends TestCase
     public function test_the_mai_host_keeps_the_listed_services_and_hides_the_rest()
     {
         $gate = new MaiPersonalSite();
-        $sales = Request::create('http://mai.beyondtechworld.com/sales', 'GET');
-        $opened = $gate->handle($sales, function () {
-            return response('sales', 200);
-        });
-        $this->assertSame(200, $opened->getStatusCode());
-        $this->assertSame('sales', $opened->getContent());
+        foreach (['sales', 'quotations', 'products', 'letters', 'expenses', 'pos', 'admin/announcements/list', 'admin/whatsapp/chats', 'permissions', 'about'] as $path) {
+            $request = Request::create('http://mai.beyondtechworld.com/'.$path, 'GET');
+            $response = $gate->handle($request, function () {
+                return response('open', 200);
+            });
+            $this->assertSame(302, $response->getStatusCode(), $path);
+        }
 
-        foreach (['quotations', 'products', 'letters', 'expenses', 'pos', 'admin/announcements/list', 'whatsapp-mai/inbox'] as $path) {
+        foreach (['whatsapp-mai/inbox', 'whatsapp-mai'] as $path) {
             $request = Request::create('http://mai.beyondtechworld.com/'.$path, 'GET');
             $response = $gate->handle($request, function () {
                 return response('open', 200);
