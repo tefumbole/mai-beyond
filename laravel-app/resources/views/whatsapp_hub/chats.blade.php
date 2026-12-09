@@ -1596,15 +1596,18 @@ try {
                 </article>
             </div>
         @elseif(!empty($personalHub) && in_array($pane, ['announcements', 'schedules', 'schedule', 'schedule-message', 'scheduled'], true))
-            <header class="chats-head">
+            <header class="chats-head an-appbar">
                 <div class="chats-head-person">
-                    <a class="chat-back" href="{{ route($hubRoute) }}" aria-label="Back to chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg></a>
+                    <a class="chat-back" href="{{ route($hubRoute) }}" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg></a>
                     <div>
                         <h2>{{ $pane === 'announcements' ? 'Announcements' : 'Schedule' }}</h2>
                     </div>
                 </div>
+                @if(session('message'))
+                    <div class="an-toast" role="status"><span>{{ session('message') }}</span><button type="button" aria-label="Dismiss" onclick="this.parentNode.remove()">×</button></div>
+                @endif
                 <div class="mode-switch" style="position:relative;">
-                    <a class="call-btn" href="{{ route($hubRoute) }}">Back to chat</a>
+                    <a class="an-back" href="{{ route($hubRoute) }}">Back to chat</a>
                     <button type="button" class="inbox-icon" id="announceMore" aria-label="More" aria-expanded="false">
                         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg>
                     </button>
@@ -1631,7 +1634,6 @@ try {
                     </div>
                 </div>
             </header>
-            @if(session('message'))<div class="chat-note">{{ session('message') }}</div>@endif
             @if(session('not_permitted'))<div class="chat-note">{{ session('not_permitted') }}</div>@endif
             @if($pane !== 'announcements')
             <nav class="mai-menu" aria-label="Schedule menu">

@@ -121,4 +121,45 @@ class AnnouncementPersonalizationTest extends TestCase
         $this->assertStringContainsString("_Sincerely._\n_School Administration._\n_St. Frederick's College, Bamenda_", $message);
         $this->assertStringNotContainsString('Beyond Enterprise', $message);
     }
+
+    public function test_a_letter_that_already_names_the_person_is_not_greeted_again()
+    {
+        $announcement = (object) [
+            'personalized' => false,
+            'header' => 'Beyond Mai test',
+            'reference' => '',
+            'body' => "Daer, {name},\n\nI just want to test Mai on this platform to see if it works.",
+            'footer' => 'MAI Full test.',
+        ];
+
+        $message = AnnouncementPersonalization::buildMessage($announcement, [
+            'name' => 'Group Tesla',
+            'phone' => '237600000000',
+        ]);
+
+        $this->assertSame(1, substr_count($message, 'Group Tesla'));
+        $this->assertStringNotContainsString('Dear *Group Tesla*', $message);
+        $this->assertStringStartsWith('*Beyond Mai test*', $message);
+        $this->assertStringContainsString('I just want to test Mai', $message);
+        $this->assertStringContainsString('_MAI Full test._', $message);
+    }
+
+    public function test_inserting_only_the_name_still_gets_one_dear()
+    {
+        $announcement = (object) [
+            'personalized' => false,
+            'header' => '',
+            'reference' => '',
+            'body' => "{name}\n\nChoir practice is at 5.",
+            'footer' => '',
+        ];
+
+        $message = AnnouncementPersonalization::buildMessage($announcement, [
+            'name' => 'Ada Lovelace',
+            'phone' => '237675321739',
+        ]);
+
+        $this->assertSame(1, substr_count($message, 'Ada Lovelace'));
+        $this->assertStringStartsWith('Dear *Ada Lovelace*,', $message);
+    }
 }

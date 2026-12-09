@@ -108,9 +108,32 @@ class AnnouncementManagerController extends Controller
             return [];
         }
         $term = strtolower(trim((string) $search));
+        $bookKey = 'mai.announce.book.'.$session->id;
+        $book = \Illuminate\Support\Facades\Cache::get($bookKey);
+        if (! is_array($book)) {
+            $book = $this->collectPhonePeople($session, $owner);
+            \Illuminate\Support\Facades\Cache::put($bookKey, $book, now()->addMinutes(10));
+        }
+        if ($term === '') {
+            return $book;
+        }
+        $digits = preg_replace('/\D/', '', $term);
+        $matched = [];
+        foreach ($book as $row) {
+            $hay = strtolower($row['name'].' '.$row['phone']);
+            if (strpos($hay, $term) !== false || ($digits !== '' && strpos($row['phone'], $digits) !== false)) {
+                $matched[] = $row;
+            }
+        }
+
+        return $matched;
+    }
+
+    protected function collectPhonePeople($session, $owner)
+    {
         $out = [];
         $seen = [];
-        $add = function ($phone, $name) use (&$out, &$seen, $term) {
+        $add = function ($phone, $name) use (&$out, &$seen) {
             $digits = preg_replace('/\D/', '', (string) $phone);
             if (! preg_match('/^[1-9][0-9]{7,14}$/', $digits) || isset($seen[$digits])) {
                 return;
@@ -118,9 +141,6 @@ class AnnouncementManagerController extends Controller
             $name = trim((string) $name);
             if ($name === '' || preg_match('/^\+?[\d\s\-()]+$/', $name)) {
                 $name = '+'.$digits;
-            }
-            if ($term !== '' && strpos(strtolower($name.' '.$digits), $term) === false) {
-                return;
             }
             $seen[$digits] = true;
             $out[] = [
@@ -426,6 +446,10 @@ class AnnouncementManagerController extends Controller
         }
 
         if ($row->whatsapp_status === 'sent' && empty($failures)) {
+            if ($this->personalSessionId()) {
+                return $this->leaveAnnouncements('message', 'Announcement sent via WhatsApp');
+            }
+
             return $this->leaveAnnouncements('message', 'Announcement sent by '.$this->announcementChannels($row).' (' . $row->reference . ').');
         }
 

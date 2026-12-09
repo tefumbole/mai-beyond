@@ -103,6 +103,96 @@
         .an-topbar h1 { font-size: 18px; }
         .an-pill { padding: 8px 10px; }
     }
+    .an-compose.is-mai { color: #172033; }
+    .chats-app.is-announce { background: #eef2f8; }
+    .chats-app.is-announce .chats-thread { background: #eef2f8 !important; }
+    .chats-app.is-announce .chats-head.an-appbar {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        background: #f7f8fb;
+        border-bottom: 0;
+    }
+    .chats-app.is-announce .an-appbar h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.03em; color: #172033; }
+    .chats-app.is-announce .an-toast {
+        justify-self: center;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        max-width: min(420px, 100%);
+        background: #e8f8ef;
+        color: #147a45;
+        border-radius: 999px;
+        padding: 8px 10px 8px 12px;
+        font-size: 14px;
+        font-weight: 700;
+    }
+    .chats-app.is-announce .an-toast button {
+        border: 0; background: transparent; color: #147a45; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px;
+    }
+    .chats-app.is-announce .an-back {
+        display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px;
+        border-radius: 999px; background: #fff; color: #172033; border: 1px solid #e4e8f0;
+        font-weight: 700; text-decoration: none; white-space: nowrap;
+    }
+    .an-compose.is-mai .an-page-card {
+        border: 1px solid #e7ebf3;
+        border-radius: 22px;
+        box-shadow: 0 10px 30px rgba(23, 32, 51, .05);
+        padding: 22px;
+    }
+    .an-compose.is-mai .an-card-title { display: flex; align-items: center; gap: 8px; color: #172033; font-size: 18px; font-weight: 800; }
+    .an-compose.is-mai .an-card-title i { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #eef3ff; color: #2454d6; font-style: normal; font-size: 15px; }
+    .an-compose.is-mai .an-label { color: #3c465c; font-weight: 700; }
+    .an-compose.is-mai .an-field { border-radius: 12px; border-color: #e3e8f1; background: #fff; min-height: 46px; }
+    .an-compose.is-mai .an-ph { background: #eef3ff; color: #2454d6; border-color: transparent; border-radius: 8px; font-weight: 700; }
+    .an-compose.is-mai .an-audience { background: #f2f4f8; color: #3c465c; border-radius: 10px; min-height: 36px; }
+    .an-compose.is-mai .an-audience.active { background: #2454d6; color: #fff; box-shadow: none; }
+    .an-compose.is-mai #an-sendto { background: #fff; border: 1px solid #e7ebf3; border-radius: 22px; padding: 18px; box-shadow: 0 10px 30px rgba(23, 32, 51, .05); margin-bottom: 14px; }
+    .an-compose.is-mai .an-switch {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        width: 100%; margin: 0 0 12px; padding: 4px 0; background: transparent; color: #172033;
+        font-weight: 700; text-align: left; border: 0; min-height: 36px;
+    }
+    .an-compose.is-mai button.an-switch,
+    .an-compose.is-mai button.an-switch.active,
+    .an-compose.is-mai label.an-switch {
+        background: transparent; color: #172033; box-shadow: none; border-radius: 0; padding: 4px 0;
+        width: 100%; display: flex; justify-content: space-between; align-items: center;
+    }
+    .an-compose.is-mai .an-switch::after {
+        content: ""; width: 44px; height: 26px; border-radius: 999px; flex: none;
+        background: #d5dbe6 radial-gradient(circle at 13px 50%, #fff 7px, transparent 8px);
+    }
+    .an-compose.is-mai .an-switch.active::after {
+        background: #16a34a radial-gradient(circle at 31px 50%, #fff 7px, transparent 8px);
+    }
+    .an-compose.is-mai .an-switch::before { content: none; }
+    .an-compose.is-mai .an-send-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .an-compose.is-mai .an-send-opt { margin: 0; border-radius: 12px; text-align: center; background: #f3f5f8; border-color: transparent; color: #3c465c; }
+    .an-compose.is-mai .an-send-opt.active { background: #d9f5e5; color: #127a45; border-color: transparent; }
+    .an-compose.is-mai .an-when { display: none; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .an-compose.is-mai .an-when.is-on { display: grid; }
+    .an-compose.is-mai .an-btn-primary {
+        background: #16a34a; border-radius: 14px; min-height: 52px; font-size: 16px; box-shadow: none;
+    }
+    .an-compose.is-mai .an-btn-outline { border-radius: 10px; border: 1px solid #e3e8f1; background: #fff; color: #172033; min-height: 38px; font-weight: 700; }
+    .an-compose.is-mai #an-people-box > .d-flex:first-child { display: none !important; }
+    .an-compose.is-mai #an-rail .an-info,
+    .an-compose.is-mai #an-personalize-help,
+    .an-compose.is-mai #an-broadcast-help { display: none; }
+    @media (max-width: 800px) {
+        .chats-app.is-announce .chats-head.an-appbar { grid-template-columns: auto 1fr; padding: 10px 12px; }
+        .chats-app.is-announce .an-toast { grid-column: 1 / -1; justify-self: stretch; order: 3; }
+        .chats-app.is-announce .an-appbar h2 { font-size: 18px; }
+        .an-compose.is-mai.is-embedded { width: 100%; margin: 0; padding: 0 10px calc(16px + env(safe-area-inset-bottom)); }
+        .an-compose.is-mai .an-page-card,
+        .an-compose.is-mai #an-sendto { padding: 14px; border-radius: 18px; }
+        .an-compose.is-mai .an-send-row,
+        .an-compose.is-mai .an-when.is-on { grid-template-columns: 1fr; }
+    }
 </style>
 
         <form method="POST" action="{{ !empty($clientBook) ? route('whatsapp.mai.announcements.store') : route('announcements.store') }}" enctype="multipart/form-data" id="an-form">
@@ -116,7 +206,7 @@
             <div class="an-layout">
                 <div class="an-page-card">
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap" style="gap:8px;">
-                        <h5 class="mb-0" style="color:#0b3f90;font-weight:700;">{{ !empty($clientBook) ? 'Letter' : 'Message' }}</h5>
+                        <h5 class="mb-0 an-card-title">@if(!empty($clientBook))<i aria-hidden="true">✉</i> Compose letter @else Message @endif</h5>
                         @if(empty($clientBook))
                         <div>
                             <label class="an-label mb-0">Template</label>
@@ -180,7 +270,7 @@
 
                     <div class="form-group mb-0" id="an-sendto">
                         <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap:8px;">
-                            <label class="an-label mb-0" style="color:#0b3f90;font-weight:700;font-size:15px;">Recipients <span id="an-count">0</span> selected</label>
+                            <label class="an-label an-card-title mb-0">@if(!empty($clientBook))<i aria-hidden="true">☺</i>@endif Recipients <span id="an-count">0</span> selected</label>
                         </div>
                         <div class="mb-3">
                             <button type="button" class="an-pill active an-audience" data-audience="people">People</button>
@@ -310,24 +400,29 @@
                 </div>
 
                 <div id="an-rail">
-                    <div class="an-page-card">
-                        <h5 style="color:#0b3f90;font-weight:700;">Delivery</h5>
-                        <label class="d-flex align-items-center" style="gap:8px;font-weight:600;">
-                            <input type="checkbox" checked disabled> Send via WhatsApp
+                    <div class="an-page-card an-delivery">
+                        <h5 class="an-card-title"><i aria-hidden="true">➤</i> Delivery</h5>
+                        <label class="an-switch active" style="cursor:default;">
+                            <span>Send via WhatsApp</span>
+                            <input type="checkbox" checked disabled class="d-none">
                         </label>
-                        <button type="button" class="an-pill mt-3" id="an-broadcast-btn">Broadcast</button>
+                        <button type="button" class="an-pill an-switch mt-2" id="an-broadcast-btn"><span>Broadcast</span></button>
                         <input type="checkbox" name="broadcast" id="an-broadcast" value="1" class="d-none">
                         <div class="an-info" id="an-broadcast-help">The same message goes to each person separately, without a name. A selected group sends to its members, not into the group chat.</div>
-                        <button type="button" class="an-pill mt-2" id="an-personalize-btn">Personalize each message</button>
+                        <button type="button" class="an-pill an-switch mt-2" id="an-personalize-btn"><span>Personalize each message</span></button>
                         <input type="checkbox" name="personalized" id="an-personalized" value="1" class="d-none">
                         <div class="an-info" id="an-personalize-help">Each person is greeted as Dear and their name. Turn this on to add a title in the preview, for example Pastor John or Dr. Bolla.</div>
                         <div class="an-info">Messages go out one person every 5 seconds so WhatsApp does not block the account.</div>
                         <button type="button" class="an-btn-outline mt-2" id="an-preview-btn" style="display:none;">Preview messages</button>
-                        <div class="mt-3">
-                            <div class="an-send-opt active" data-mode="now">✈ Send immediately</div>
-                            <div class="an-send-opt" data-mode="schedule"><i class="dripicons-clock"></i> Schedule for later</div>
-                            <input type="datetime-local" name="schedule_at" id="an-schedule-at" class="an-field d-none mt-2">
+                        <div class="an-send-row mt-3">
+                            <div class="an-send-opt active" data-mode="now">Send immediately</div>
+                            <div class="an-send-opt" data-mode="schedule">Schedule for later</div>
                         </div>
+                        <div class="an-when" id="an-when">
+                            <input type="date" id="an-date" class="an-field" aria-label="Date">
+                            <input type="time" id="an-time" class="an-field" aria-label="Time">
+                        </div>
+                        <input type="datetime-local" name="schedule_at" id="an-schedule-at" class="an-field d-none mt-2">
                         @if(empty($clientBook))
                         <div class="mt-3">
                             <label class="an-label">Reminders</label>
@@ -344,7 +439,7 @@
                         </div>
                         @endif
                         <div class="mt-3 d-flex flex-column" style="gap:8px;">
-                            <button type="submit" class="an-btn-primary" style="justify-content:center;padding:12px;"><i class="dripicons-rocket"></i> Send Now</button>
+                            <button type="submit" class="an-btn-primary" style="justify-content:center;padding:12px;">➤ Send now</button>
                         </div>
                     </div>
                 </div>
@@ -407,26 +502,41 @@ window.AN_PRESELECT = @json([
     }
 
     function filterUsersLocal(query, roleFilter) {
-        var q = (query || '').toLowerCase();
-        return (window.AN_USERS || []).filter(function (u) {
+        var q = (query || '').trim().toLowerCase();
+        var digits = q.replace(/\D/g, '');
+        var rows = [];
+        (window.AN_USERS || []).forEach(function (u) {
             var role = (u.role || '').toLowerCase();
             var source = (u.source || '').toLowerCase();
-            if (roleFilter === 'staff' && (source === 'customer' || source === 'applicant' || role === 'customer' || role === 'client' || role === 'applicant')) return false;
-            if (roleFilter === 'customers' && source !== 'customer' && role !== 'customer' && role !== 'client') return false;
-            if (roleFilter === 'applicants' && source !== 'applicant' && role !== 'applicant') return false;
-            if (!q) return true;
-            return (u.name||'').toLowerCase().indexOf(q) !== -1
-                || (u.email||'').toLowerCase().indexOf(q) !== -1
-                || (u.phone||'').toLowerCase().indexOf(q) !== -1;
+            if (roleFilter === 'staff' && (source === 'customer' || source === 'applicant' || role === 'customer' || role === 'client' || role === 'applicant')) return;
+            if (roleFilter === 'customers' && source !== 'customer' && role !== 'customer' && role !== 'client') return;
+            if (roleFilter === 'applicants' && source !== 'applicant' && role !== 'applicant') return;
+            if (!u._qname) u._qname = (u.name || '').toLowerCase();
+            if (!u._qphone) u._qphone = String(u.phone || '').toLowerCase();
+            if (!q) { rows.push({ u: u, score: 0 }); return; }
+            var score = 9;
+            if (u._qname.indexOf(q) === 0) score = 0;
+            else if (u._qname.indexOf(' ' + q) !== -1) score = 1;
+            else if (u._qname.indexOf(q) !== -1) score = 2;
+            else if (digits && u._qphone.indexOf(digits) !== -1) score = 3;
+            else if ((u.email || '').toLowerCase().indexOf(q) !== -1 || u._qphone.indexOf(q) !== -1) score = 4;
+            if (score < 9) rows.push({ u: u, score: score });
         });
+        rows.sort(function (a, b) {
+            if (a.score !== b.score) return a.score - b.score;
+            return String(a.u.name || '').localeCompare(String(b.u.name || ''));
+        });
+        return rows.map(function (row) { return row.u; });
     }
 
     function searchUsers(query, roleFilter, done) {
+        var local = filterUsersLocal(query, roleFilter);
         var q = (query || '').trim();
-        if (!q || q.length < 2 || !window.AN_USERS_SEARCH) {
-            done(filterUsersLocal(query, roleFilter));
+        if (window.AN_MAI || !q || q.length < 2 || !window.AN_USERS_SEARCH) {
+            done(local);
             return;
         }
+        done(local);
         var filter = roleFilter === 'staff' ? 'staff'
             : (roleFilter === 'customers' ? 'customers'
             : (roleFilter === 'applicants' ? 'applicants' : 'all'));
@@ -449,7 +559,11 @@ window.AN_PRESELECT = @json([
         return !!window.AN_SCHOOL;
     }
     function renderList(el, users, selected, onToggle) {
-        el.innerHTML = users.map(function (u) {
+        var shown = users.slice(0, 40);
+        var more = users.length > shown.length
+            ? '<div class="p-2 text-muted small text-center">Showing 40 of '+users.length+'. Keep typing.</div>'
+            : '';
+        el.innerHTML = shown.map(function (u) {
             var sel = selected.indexOf(u.id) !== -1 ? ' selected' : '';
             var extra = '';
             if (schoolActive() && (u.student || u.class || u.parent)) {
@@ -463,6 +577,7 @@ window.AN_PRESELECT = @json([
                 + extra
                 + '</button>';
         }).join('') || '<div class="p-3 text-muted small text-center">No people found.</div>';
+        if (more && shown.length) el.insertAdjacentHTML('beforeend', more);
         el.querySelectorAll('.an-user-item').forEach(function (item) {
             item.addEventListener('click', function () { onToggle(item.getAttribute('data-id')); });
         });
@@ -552,12 +667,14 @@ window.AN_PRESELECT = @json([
     }
 
     document.querySelector('.an-rsearch').addEventListener('input', function () {
+        if (window.AN_MAI) { refreshRecipients(); return; }
         clearTimeout(searchTimers.r);
-        searchTimers.r = setTimeout(refreshRecipients, 250);
+        searchTimers.r = setTimeout(refreshRecipients, 80);
     });
     document.querySelector('.an-csearch').addEventListener('input', function () {
+        if (window.AN_MAI) { refreshCc(); return; }
         clearTimeout(searchTimers.c);
-        searchTimers.c = setTimeout(refreshCc, 250);
+        searchTimers.c = setTimeout(refreshCc, 80);
     });
     document.querySelectorAll('.an-rf').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -735,12 +852,25 @@ window.AN_PRESELECT = @json([
             opt.classList.add('active');
             var mode = opt.getAttribute('data-mode');
             document.getElementById('an-send-mode').value = mode;
-            document.getElementById('an-schedule-at').classList.toggle('d-none', mode !== 'schedule');
+            var when = document.getElementById('an-when');
+            var schedule = document.getElementById('an-schedule-at');
+            var split = !!(window.AN_MAI && when);
+            if (when) when.classList.toggle('is-on', mode === 'schedule' && split);
+            if (schedule) schedule.classList.toggle('d-none', mode !== 'schedule' || split);
             var submit = document.querySelector('#an-form button[type=submit]');
-            submit.innerHTML = mode === 'schedule'
+            if (window.AN_MAI) submit.textContent = mode === 'schedule' ? 'Schedule' : '➤ Send now';
+            else submit.innerHTML = mode === 'schedule'
                 ? '<i class="dripicons-clock"></i> Schedule'
                 : '<i class="dripicons-rocket"></i> Send Now';
         });
+    });
+    var announceForm = document.getElementById('an-form');
+    if (announceForm) announceForm.addEventListener('submit', function () {
+        var date = document.getElementById('an-date');
+        var time = document.getElementById('an-time');
+        var schedule = document.getElementById('an-schedule-at');
+        if (!window.AN_MAI || !date || !time || !schedule || !date.value) return;
+        schedule.value = date.value + 'T' + (time.value || '09:00');
     });
 
     var reminderBtn = document.getElementById('an-add-reminder');
@@ -949,14 +1079,17 @@ window.AN_PRESELECT = @json([
         var parent = person && person.parent ? person.parent : name;
         var student = person && person.student ? person.student : '';
         var className = person && person.class ? person.class : '';
-        var body = esc(document.getElementById('an-preview-body').value || '');
-        var shownName = name ? '<strong>'+esc(name)+'</strong>' : '';
-        body = body.replace(/\{name\}/ig, shownName).replace(/\{phone\}/ig, esc(phone)).replace(/\{date\}/ig, new Date().toLocaleDateString());
-        body = body.replace(/\{parent(_name)?\}/ig, esc(parent)).replace(/\{student(_name)?\}/ig, esc(student)).replace(/\{child(_name)?\}/ig, esc(student)).replace(/\{class(_name)?\}/ig, esc(className));
-        body = body.replace(/^\s*Dear\b[^\n]*\n*/i, '').trim();
+        var raw = document.getElementById('an-preview-body').value || '';
+        raw = raw.replace(/\{name\}/ig, name).replace(/\{phone\}/ig, phone).replace(/\{date\}/ig, new Date().toLocaleDateString());
+        raw = raw.replace(/\{parent(_name)?\}/ig, parent).replace(/\{student(_name)?\}/ig, student).replace(/\{child(_name)?\}/ig, student).replace(/\{class(_name)?\}/ig, className);
+        raw = raw.replace(/^\s*Dear\b[^\n]*\n*/i, '').trim();
+        if (name) raw = raw.replace(new RegExp('^\\s*\\*?'+name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')+'\\*?[\\s,]*\\n*', 'i'), '').trim();
+        var first = (raw.split('\n')[0] || '').replace(/\*/g, '');
+        var already = !!(name && first.toLowerCase().indexOf(name.toLowerCase()) !== -1 && first.length <= name.length + 30);
+        var body = esc(raw);
         var html = '';
-        if (header) html += '<div style="font-size:17px;font-weight:700;margin-bottom:12px;">📢 '+esc(header)+'</div>';
-        html += '<div style="margin-bottom:12px;">'+(name ? 'Dear <strong>'+esc(name)+'</strong>,' : 'Hello,')+'</div>';
+        if (header) html += '<div style="font-size:17px;font-weight:800;margin-bottom:12px;">'+esc(header)+'</div>';
+        if (!already) html += '<div style="margin-bottom:12px;">'+(name ? 'Dear <strong>'+esc(name)+'</strong>,' : 'Hello,')+'</div>';
         html += '<div style="white-space:pre-wrap;line-height:1.5;">'+body+'</div>';
         if (footer) html += '<div style="margin-top:14px;color:#64748b;font-style:italic;">'+esc(footer)+'</div>';
         return html;

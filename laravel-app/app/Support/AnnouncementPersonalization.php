@@ -72,6 +72,8 @@ class AnnouncementPersonalization
         $name = trim((string) ($person['name'] ?? ''));
 
         $body = self::stripOpeningDear($body);
+        $body = self::stripLoneName($body, $name);
+        $alreadyNamed = self::openingNamesThem($body, $name);
         if ($footer === '') {
             list($body, $lifted) = self::splitClosing($body);
             if ($lifted !== '') {
@@ -90,15 +92,18 @@ class AnnouncementPersonalization
         }
         $body = self::tidyBody($body);
         $header = trim(self::personalize($announcement->header ?: '', $vars));
+        $header = trim(str_replace(['*', '_'], '', $header));
 
         $msg = '';
         if ($header !== '') {
-            $msg .= '📢 *'.$header."*\n\n";
+            $msg .= '*'.$header."*\n\n";
         }
-        if ($name !== '') {
-            $msg .= 'Dear *'.$name."*,\n\n";
-        } else {
-            $msg .= "Hello,\n\n";
+        if (! $alreadyNamed) {
+            if ($name !== '') {
+                $msg .= 'Dear *'.$name."*,\n\n";
+            } else {
+                $msg .= "Hello,\n\n";
+            }
         }
         if ($isCc) {
             $msg .= "You have been copied on this announcement.\n\n";
@@ -145,6 +150,39 @@ class AnnouncementPersonalization
         $stripped = preg_replace('/^\s*Dear\b[^\n]*\n*/iu', '', $body, 1);
 
         return trim((string) $stripped);
+    }
+
+    /**
+     * A letter that only starts with the person's name does not need a second greeting.
+     */
+    public static function stripLoneName($body, $name)
+    {
+        $name = trim((string) $name);
+        $body = trim((string) $body);
+        if ($name === '' || $body === '') {
+            return $body;
+        }
+        $stripped = preg_replace('/^\s*\*?'.preg_quote($name, '/').'\*?[\s,]*\n*/iu', '', $body, 1);
+
+        return trim((string) $stripped);
+    }
+
+    /**
+     * The opening line already greets this person, so another "Dear name" would repeat it.
+     */
+    public static function openingNamesThem($body, $name)
+    {
+        $name = trim((string) $name);
+        if ($name === '') {
+            return false;
+        }
+        $lines = preg_split('/\n/', str_replace(["\r\n", "\r"], "\n", trim((string) $body)));
+        $line = trim(preg_replace('/\*+/', '', isset($lines[0]) ? (string) $lines[0] : ''));
+        if ($line === '' || stripos($line, $name) === false) {
+            return false;
+        }
+
+        return strlen($line) <= strlen($name) + 30;
     }
 
     /**
