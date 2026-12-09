@@ -11,12 +11,14 @@ Production site is **Laravel** at `/var/www/beyondtechworld/laravel-app` (not on
 
 Use this (after push), not ad-hoc root `php artisan` alone:
 
+`ssh myvps` is not the login the server accepts. It forces `~/.ssh/hostinger_beyond`, and that key is rejected. Use the same permitted path every time, for push, pull, and later deploys:
+
 ```bash
-ssh myvps 'cd /var/www/beyondtechworld && git pull && bash tools/deploy-beyondtechworld-laravel.sh'
+ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=25 root@187.124.2.238 'cd /var/www/beyondtechworld && git pull && bash tools/deploy-beyondtechworld-laravel.sh'
 # with a specific migration:
-ssh myvps 'cd /var/www/beyondtechworld && git pull && bash tools/deploy-beyondtechworld-laravel.sh --migrate-path=database/migrations/YYYY_….php'
+ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=25 root@187.124.2.238 'cd /var/www/beyondtechworld && git pull && bash tools/deploy-beyondtechworld-laravel.sh --migrate-path=database/migrations/YYYY_….php'
 # all pending migrations:
-ssh myvps 'cd /var/www/beyondtechworld && git pull && bash tools/deploy-beyondtechworld-laravel.sh --migrate-all'
+ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=25 root@187.124.2.238 'cd /var/www/beyondtechworld && git pull && bash tools/deploy-beyondtechworld-laravel.sh --migrate-all'
 ```
 
 ## Why

@@ -10,7 +10,7 @@
 #   bash tools/deploy-beyondtechworld-laravel.sh --migrate-all
 #
 # From your laptop (after user requests deploy):
-#   ssh myvps 'cd /var/www/beyondtechworld && git pull && bash tools/deploy-beyondtechworld-laravel.sh'
+#   ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=25 root@187.124.2.238 'cd /var/www/beyondtechworld && git pull && bash tools/deploy-beyondtechworld-laravel.sh'
 set -euo pipefail
 
 ROOT="${ROOT:-/var/www/beyondtechworld}"
