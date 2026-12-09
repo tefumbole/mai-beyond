@@ -42,8 +42,40 @@ class PersonalHub
         }
         $this->issueKey($session, false);
         $session->save();
+        $this->claimBusinessChats($session);
 
         return $session;
+    }
+
+    /**
+     * The company inbox stored this number's chats without a personal session.
+     * On Whats MAI those rows belong to the linked phone.
+     */
+    public function claimBusinessChats(MaiSession $session)
+    {
+        if (! \App\Support\MaiHost::is()) {
+            return 0;
+        }
+        $phone = $session->phone_number ?: $session->expected_phone;
+        if (! MaiBusinessLine::is($phone)) {
+            return 0;
+        }
+        if (! \Illuminate\Support\Facades\Schema::hasColumn('whatsapp_conversations', 'mai_session_id')) {
+            return 0;
+        }
+        $moved = app(CloudTenantContext::class)->withoutIsolation(function () use ($session) {
+            $query = WhatsAppConversation::query()->whereNull('mai_session_id');
+            if (\Illuminate\Support\Facades\Schema::hasColumn('whatsapp_conversations', 'channel')) {
+                $query->where('channel', WhatsAppConversation::CHANNEL_WHATSAPP);
+            }
+
+            return $query->update(['mai_session_id' => $session->id]);
+        });
+        if ($moved) {
+            \Illuminate\Support\Facades\Cache::forget('mai.inbox.snapshot.p'.$session->id);
+        }
+
+        return (int) $moved;
     }
 
     public function sync(MaiSession $session, $lookupNames = true)

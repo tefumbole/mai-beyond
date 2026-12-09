@@ -824,7 +824,7 @@ try {
         @endphp
         <header class="inbox-bar">
             <div class="inbox-mark">
-                <span class="inbox-version">BCL V.{{ \App\Support\AppVersion::label() }}</span>
+                <span class="inbox-version">@if(!empty($personalHub))WhatsApp MAI {{ \App\Support\AppVersion::mai() }}@else BCL V.{{ \App\Support\AppVersion::label() }}@endif</span>
                 <button type="button" class="inbox-icon" id="moreOpen" aria-label="More" aria-expanded="false" aria-controls="moreMenu">
                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg>
                 </button>
@@ -2788,7 +2788,7 @@ window.addEventListener('pageshow', function (event) {
     }
     var chatPage = @json(route($hubRoute));
     var ownChats = {{ !empty($personalHub) ? 'true' : 'false' }};
-    window.maiApp = @json(\App\Support\AppVersion::label());
+    window.maiApp = @json(!empty($personalHub) ? \App\Support\AppVersion::mai() : \App\Support\AppVersion::label());
     try {
         var chatUrl = new URL(chatPage, window.location.href);
         if (chatUrl.origin !== window.location.origin) chatPage = window.location.pathname;

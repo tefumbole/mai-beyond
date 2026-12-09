@@ -7,6 +7,19 @@ use Illuminate\Support\Facades\Schema;
 
 class AppVersion
 {
+    public static function mai()
+    {
+        $path = base_path('MAI_VERSION');
+        if (is_file($path)) {
+            $fromFile = trim((string) file_get_contents($path));
+            if ($fromFile !== '') {
+                return self::normalizeSemver($fromFile);
+            }
+        }
+
+        return '1.3.0';
+    }
+
     public static function label()
     {
         $path = base_path('VERSION');

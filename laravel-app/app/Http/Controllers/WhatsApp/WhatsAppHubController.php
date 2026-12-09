@@ -365,6 +365,10 @@ class WhatsAppHubController extends Controller
                             app(\App\Services\Mai\MaiSync::class)->pull($fresh, false);
                         } catch (\Throwable $e) {
                         }
+                        try {
+                            app(\App\Services\Mai\PersonalHub::class)->sync($fresh, false);
+                        } catch (\Throwable $e) {
+                        }
                     });
                 }
             }

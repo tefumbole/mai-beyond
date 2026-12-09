@@ -102,7 +102,8 @@ class MaiCustomerEntryTest extends TestCase
         $inbox->assertOk();
         $inbox->assertSee('Announcements');
         $inbox->assertSee('Ask Mai');
-        $inbox->assertSee('BCL V.'.\App\Support\AppVersion::label());
+        $inbox->assertSee('WhatsApp MAI '.\App\Support\AppVersion::mai());
+        $inbox->assertDontSee('BCL V.'.\App\Support\AppVersion::label());
         $inbox->assertSee('mai-boot');
         $inbox->assertSee('mai-icon-192.png');
         $inbox->assertSee('Calls');
