@@ -583,5 +583,6 @@
 })();
 </script>
 @include('components.image_paste_script')
+@include('partials.christmas_santa')
 </body>
 </html>
