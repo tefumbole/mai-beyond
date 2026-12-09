@@ -110,7 +110,7 @@ class CloudPortalController extends Controller
     public function whatsappMai(Request $request)
     {
         if (\App\Support\MaiHost::isMainSite($request)) {
-            return redirect()->away(\App\Support\MaiHost::url('/'));
+            abort(404);
         }
         if (Auth::check()) {
             return $this->maiEntry();
@@ -127,7 +127,7 @@ class CloudPortalController extends Controller
     public function whatsappMaiOpen(Request $request)
     {
         if (\App\Support\MaiHost::isMainSite($request)) {
-            return redirect()->away(\App\Support\MaiHost::url('/whatsapp-mai/open'));
+            abort(404);
         }
         if (Auth::check() && ! $request->filled('signup')) {
             return $this->maiEntry();
@@ -139,7 +139,7 @@ class CloudPortalController extends Controller
     public function whatsappMaiJoin(Request $request)
     {
         if (\App\Support\MaiHost::isMainSite($request)) {
-            return redirect()->away(\App\Support\MaiHost::url('/whatsapp-mai/open'));
+            abort(404);
         }
         $request->merge([
             'mai' => '1',
@@ -743,7 +743,7 @@ class CloudPortalController extends Controller
             return redirect()->route('whatsapp.mai')->with('not_permitted', 'This link has expired. Sign in again from Whats MAI.');
         }
         if (\App\Support\MaiHost::isMainSite($request)) {
-            return redirect()->away(\App\Support\MaiHost::url('/'));
+            abort(404);
         }
         $account = \App\User::find($user);
         if (! $account) {

@@ -45,8 +45,8 @@ class MaiHost
     public static function staffInboxUrl()
     {
         $root = rtrim((string) config('app.url'), '/');
-        if ($root === '' || strpos($root, '://mai.') !== false) {
-            $root = 'https://beyondtechworld.com';
+        if ($root === '') {
+            $root = rtrim((string) url('/'), '/');
         }
 
         return $root.'/admin/whatsapp/chats';

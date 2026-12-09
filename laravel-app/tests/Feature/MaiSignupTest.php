@@ -256,7 +256,7 @@ class MaiSignupTest extends TestCase
             'phone' => '670000904',
             'dial' => '237',
             'password' => 'a',
-        ])->assertStatus(422);
+        ])->assertNotFound();
         $this->assertGuest();
     }
 

@@ -37,7 +37,7 @@ class MaiSignupController extends Controller
     public function code(Request $request)
     {
         if ($this->onBeyond($request)) {
-            return $this->fail('Sign in to Whats MAI at mai.beyondtechworld.com.');
+            abort(404);
         }
         $phone = $this->phone($request);
         if (! preg_match('/^[1-9][0-9]{7,14}$/', $phone)) {
@@ -67,7 +67,7 @@ class MaiSignupController extends Controller
     public function verify(Request $request)
     {
         if ($this->onBeyond($request)) {
-            return $this->fail('Sign in to Whats MAI at mai.beyondtechworld.com.');
+            abort(404);
         }
         $phone = $this->phone($request);
         try {
@@ -82,7 +82,7 @@ class MaiSignupController extends Controller
     public function account(Request $request)
     {
         if ($this->onBeyond($request)) {
-            return $this->fail('Sign in to Whats MAI at mai.beyondtechworld.com.');
+            abort(404);
         }
         $phone = $this->phone($request);
         if (! app(CloudSignupOtp::class)->matches($phone)) {
@@ -118,7 +118,7 @@ class MaiSignupController extends Controller
     public function login(Request $request)
     {
         if ($this->onBeyond($request)) {
-            return $this->fail('Sign in to Whats MAI at mai.beyondtechworld.com.');
+            abort(404);
         }
         $phone = $this->phone($request);
         $password = (string) $request->input('password');
@@ -142,7 +142,7 @@ class MaiSignupController extends Controller
     public function reset(Request $request)
     {
         if ($this->onBeyond($request)) {
-            return $this->fail('Sign in to Whats MAI at mai.beyondtechworld.com.');
+            abort(404);
         }
         $phone = $this->phone($request);
         if (! app(CloudSignupOtp::class)->matches($phone)) {
