@@ -131,10 +131,15 @@
         color: #172033 !important;
         gap: 4px;
     }
-    .chats-app.is-announce .an-appbar .chat-back { color: #172033 !important; width: 36px; height: 36px; min-width: 36px; }
+    .chats-app.is-announce .an-appbar .chat-back,
+    .chats-app.is-announce .an-appbar .an-backbtn {
+        color: #172033 !important; width: 40px; height: 40px; min-width: 40px;
+        display: inline-flex; align-items: center; justify-content: center;
+    }
+    .chats-app.is-announce .an-appbar .an-backbtn svg { width: 24px; height: 24px; }
     .chats-app.is-announce .an-appbar h2 {
         margin: 0 !important;
-        font-size: 22px !important;
+        font-size: 24px !important;
         font-weight: 800 !important;
         letter-spacing: -.03em;
         color: #172033 !important;
@@ -174,20 +179,25 @@
         white-space: nowrap;
     }
     .an-compose.is-mai .an-layout {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-        gap: 20px !important;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) !important;
+        gap: 24px !important;
         align-items: start;
     }
-    .an-compose.is-mai.is-embedded { width: min(1120px, calc(100% - 40px)); margin: 18px auto 36px; }
+    .an-compose.is-mai.is-embedded { width: 100%; max-width: 1480px; margin: 20px auto 40px; padding: 0 28px; }
     .an-compose.is-mai .an-page-card,
     .an-compose.is-mai #an-sendto {
         border: 1px solid #e6ebf2;
-        border-radius: 20px;
+        border-radius: 22px;
         box-shadow: 0 10px 28px rgba(23, 32, 51, .05);
-        padding: 22px;
+        padding: 26px 28px;
         background: #fff;
         margin: 0;
     }
+    .an-compose.is-mai .an-card-title { font-size: 20px; }
+    .an-compose.is-mai .an-label { font-size: 14px; }
+    .an-compose.is-mai .an-field { min-height: 48px; font-size: 15px; }
+    .an-compose.is-mai textarea.an-field { min-height: 190px; }
+    .an-compose.is-mai .an-switch { font-size: 15px; min-height: 40px; }
     .an-compose.is-mai #an-rail { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
     .an-compose.is-mai #an-sendto { margin: 0; }
     .an-compose.is-mai .an-card-title { display: flex; align-items: center; gap: 10px; color: #172033; font-size: 18px; font-weight: 800; margin: 0 0 16px; }

@@ -1598,7 +1598,7 @@ try {
         @elseif(!empty($personalHub) && in_array($pane, ['announcements', 'schedules', 'schedule', 'schedule-message', 'scheduled'], true))
             <header class="chats-head an-appbar">
                 <div class="chats-head-person">
-                    <a class="chat-back" href="{{ route($hubRoute) }}" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg></a>
+                    <a class="chat-back an-backbtn" href="{{ route($hubRoute) }}" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4"/><path d="m10 18-6-6 6-6"/></svg></a>
                     <h2>{{ $pane === 'announcements' ? 'Announcements' : 'Schedule' }}</h2>
                 </div>
                 @if(session('message'))
