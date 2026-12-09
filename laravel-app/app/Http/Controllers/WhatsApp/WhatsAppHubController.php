@@ -354,20 +354,19 @@ class WhatsAppHubController extends Controller
                 $personal->connected_at = $personal->connected_at ?: \Carbon\Carbon::now();
                 $personal->save();
             }
-            if (! $request->get('poll')) {
+            if (! $request->get('poll') && $request->get('book') !== '1' && ! $request->get('open')) {
                 $fresh = $personal->fresh() ?: $personal;
-                $firstOpen = \Illuminate\Support\Facades\Schema::hasColumn('mai_sessions', 'history_ready') && ! $fresh->history_ready;
                 $gate = 'mai.page.sync.'.$fresh->id;
-                if ($firstOpen && ! \Illuminate\Support\Facades\Cache::has($gate)) {
-                    \Illuminate\Support\Facades\Cache::put($gate, 1, now()->addHours(6));
+                if ($fresh->status === 'CONNECTED' && ! \Illuminate\Support\Facades\Cache::has($gate)) {
+                    \Illuminate\Support\Facades\Cache::put($gate, 1, now()->addMinutes(10));
                     app()->terminating(function () use ($fresh) {
                         $phone = $fresh->phone_number ?: $fresh->expected_phone;
                         try {
-                            app(\App\Services\Cloud\MaiWhatsAppEngine::class)->retrySync($phone);
+                            app(\App\Services\Cloud\MaiWhatsAppEngine::class)->quietSync($phone);
                         } catch (\Throwable $e) {
                         }
                         try {
-                            app(\App\Services\Mai\MaiSync::class)->pull($fresh);
+                            app(\App\Services\Mai\MaiSync::class)->pull($fresh, false);
                         } catch (\Throwable $e) {
                         }
                     });
@@ -383,12 +382,21 @@ class WhatsAppHubController extends Controller
         if ($request->get('open')) {
             return response()->json($this->chatThread((int) $request->get('chat')))->header('Cache-Control', 'no-store');
         }
+        if ($request->get('book') === '1') {
+            $personal = $this->personalHub();
+            $directory = $personal
+                ? array_values($this->savedDirectory($personal, $this->inboxConversations(), null))
+                : [];
+
+            return response()->json(['directory' => $directory])->header('Cache-Control', 'no-store');
+        }
         if ($request->get('poll')) {
             if ($personal = $this->personalHub()) {
                 $fresh = $personal->fresh() ?: $personal;
-                app()->terminating(function () use ($fresh) {
+                $busy = (int) $request->get('chat') > 0;
+                app()->terminating(function () use ($fresh, $busy) {
                     try {
-                        app(\App\Services\Mai\MaiSync::class)->pull($fresh);
+                        app(\App\Services\Mai\MaiSync::class)->pull($fresh, $busy);
                     } catch (\Throwable $e) {
                     }
                 });
@@ -805,9 +813,6 @@ class WhatsAppHubController extends Controller
             return $payload;
         }
         $payload['list'] = true;
-        if ($ownBook) {
-            $payload['directory'] = array_values($this->savedDirectory($this->personalHub(), $conversations));
-        }
         if (! $ownBook) {
             try {
                 $this->conversations->preferPhoneNames($conversations, false);
@@ -984,7 +989,7 @@ class WhatsAppHubController extends Controller
         return $rows;
     }
 
-    protected function savedDirectory($personal, $conversations)
+    protected function savedDirectory($personal, $conversations, $limit = 200)
     {
         $directory = [];
         if (! $personal || ! Schema::hasTable('mai_peers')) {
@@ -998,7 +1003,11 @@ class WhatsAppHubController extends Controller
             }
         }
         $identity = app(\App\Services\Mai\MaiIdentity::class);
-        foreach (\App\Mai\MaiPeer::where('mai_session_id', $personal->id)->where('remote_jid', 'like', '%@s.whatsapp.net')->orderBy('saved_name')->limit(200)->get() as $peer) {
+        $people = \App\Mai\MaiPeer::where('mai_session_id', $personal->id)->where('remote_jid', 'like', '%@s.whatsapp.net')->orderBy('saved_name');
+        if ($limit) {
+            $people->limit((int) $limit);
+        }
+        foreach ($people->get() as $peer) {
             $digits = preg_replace('/\D/', '', (string) $peer->phone_digits);
             $name = trim((string) $peer->saved_name);
             if ($name === '' || isset($knownPhones[$digits]) || strlen($digits) < 8 || strlen($digits) > 15) {
@@ -1052,8 +1061,7 @@ class WhatsAppHubController extends Controller
                 $stamp .= '|'.(int) WhatsAppMessage::whereIn('conversation_id', $rows->pluck('id')->all())->max('id');
             }
             if ($personal && Schema::hasTable('mai_peers')) {
-                $stamp .= '|'.(string) \App\Mai\MaiPeer::where('mai_session_id', $personal->id)->max('updated_at');
-                $stamp .= '|'.(int) \App\Mai\MaiPeer::where('mai_session_id', $personal->id)->count();
+                $stamp .= '|book';
             }
 
             return [$rows, $stamp];

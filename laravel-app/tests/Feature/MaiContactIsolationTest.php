@@ -1141,6 +1141,19 @@ class MaiContactIsolationTest extends TestCase
         $this->assertSame(40, $moving['percent']);
         $this->assertSame(40, $moving['bar']);
         $this->assertSame('12 contacts and 3 chats so far.', $moving['detail']);
+
+        $liveSeq = (int) $ada->fresh()->sync_seq;
+        $cursor = $sync->ingestBackground($ada->fresh(), [[
+            'generation' => 1,
+            'seq' => 1,
+            'kind' => 'contact',
+            'jid' => '237622000223@s.whatsapp.net',
+            'phone' => '237622000223',
+            'saved_name' => 'Phone Book',
+        ]], 1, 0);
+        $this->assertSame(1, $cursor);
+        $this->assertSame($liveSeq, (int) $ada->fresh()->sync_seq);
+        $this->assertSame('Phone Book', MaiPeer::where('mai_session_id', $ada->id)->where('phone_digits', '237622000223')->value('saved_name'));
         $this->assertSame(0, (int) $ada->fresh()->history_ready);
         $sync->ingest($ada->fresh(), [[
             'generation' => 1,

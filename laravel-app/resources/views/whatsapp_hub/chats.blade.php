@@ -4474,6 +4474,7 @@ window.addEventListener('pageshow', function (event) {
         if (open) {
             var field = document.getElementById('newChatPhone');
             if (field) field.focus();
+            if (window.maiRefreshBook) window.maiRefreshBook();
         }
     });
     document.addEventListener('click', function (event) {
@@ -4549,12 +4550,15 @@ window.addEventListener('pageshow', function (event) {
     applyLocalMarks();
     drainVoice();
     poll();
-    setTimeout(function () {
-        fetch(chatPage + '?poll=1&names=1', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+    function refreshNames() {
+        var url = chatPage + '?poll=1&names=1';
+        if (openChat) url += '&chat=' + openChat;
+        fetch(url, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
             .then(function (response) { return response.json(); })
             .then(function (data) {
+                if (!data || !data.names) return;
                 var rows = document.getElementById('chatList');
-                (data.names || []).forEach(function (item) {
+                data.names.forEach(function (item) {
                     if (!item.name) return;
                     if (rows) {
                         var row = rows.querySelector('.chat-row[data-id="' + item.id + '"]');
@@ -4572,7 +4576,27 @@ window.addEventListener('pageshow', function (event) {
                 });
             })
             .catch(function () {});
-    }, 600);
+    }
+    function refreshBook() {
+        if (!ownChats || document.hidden) return;
+        fetch(chatPage + '?book=1', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+                if (!data || !data.directory) return;
+                paintDirectory(data.directory);
+                var field = document.getElementById('newChatPhone');
+                if (field && field.value) field.dispatchEvent(new Event('input'));
+            })
+            .catch(function () {});
+    }
+    window.maiRefreshBook = refreshBook;
+    setTimeout(refreshNames, 600);
+    setInterval(refreshNames, 15000);
+    setTimeout(refreshBook, 4000);
+    setInterval(function () {
+        var panel = document.getElementById('newChat');
+        if (panel && !panel.hidden) refreshBook();
+    }, 20000);
 })();
 </script>
 @endsection

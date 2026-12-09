@@ -14,14 +14,16 @@ use Illuminate\Support\Facades\Schema;
  */
 class MaiSync
 {
-    public function pull(MaiSession $session)
+    public function pull(MaiSession $session, $busy = false)
     {
         if (! Schema::hasColumn('mai_sessions', 'sync_seq')) {
             return;
         }
         $phone = $session->phone_number ?: $session->expected_phone;
         $engine = app(MaiWhatsAppEngine::class);
-        $payload = $engine->events($phone, (int) $session->sync_seq, 3);
+        $backKey = 'mai.sync.back.'.$session->id;
+        $back = (int) Cache::get($backKey, 0);
+        $payload = $engine->events($phone, (int) $session->sync_seq, 3, $back, $busy);
         if (! is_array($payload) || ! isset($payload['generation'])) {
             return;
         }
@@ -32,14 +34,27 @@ class MaiSync
         if ((int) $session->sync_generation !== $generation) {
             $session->sync_generation = $generation;
             $session->sync_seq = 0;
-            $payload = $engine->events($phone, 0, 3);
+            $back = 0;
+            Cache::forget($backKey);
+            $payload = $engine->events($phone, 0, 3, 0, $busy);
             if (! is_array($payload)) {
                 return;
             }
-            $events = isset($payload['events']) && is_array($payload['events']) ? $payload['events'] : [];
         }
         $events = isset($payload['events']) && is_array($payload['events']) ? $payload['events'] : [];
         $this->ingest($session, $events, $generation);
+        if ($busy) {
+            return;
+        }
+        $pace = 'mai.sync.backpace.'.$session->id;
+        $background = isset($payload['background']) && is_array($payload['background']) ? $payload['background'] : [];
+        if (! $background || Cache::has($pace)) {
+            return;
+        }
+        Cache::put($pace, 1, now()->addSeconds(2));
+        $session = $session->fresh() ?: $session;
+        $next = $this->ingestBackground($session, $background, $generation, $back);
+        Cache::put($backKey, $next, now()->addDays(30));
     }
 
     /**
@@ -48,10 +63,32 @@ class MaiSync
      */
     public function ingest(MaiSession $session, array $events, $generation = null)
     {
+        $last = $this->apply($session, $events, $generation, (int) $session->sync_seq);
+        if ($last !== (int) $session->sync_seq || $session->isDirty()) {
+            $session->sync_seq = $last;
+            $session->save();
+        }
+    }
+
+    /**
+     * Address-book rows use their own cursor, so a new chat is never stuck
+     * behind a phone full of contacts.
+     */
+    public function ingestBackground(MaiSession $session, array $events, $generation, $cursor)
+    {
+        $last = $this->apply($session, $events, $generation, (int) $cursor);
+        if ($session->isDirty()) {
+            $session->save();
+        }
+
+        return $last;
+    }
+
+    protected function apply(MaiSession $session, array $events, $generation, $last)
+    {
         $generation = $generation === null ? (int) $session->sync_generation : (int) $generation;
         $store = app(MaiInboxStore::class);
         $identity = app(MaiIdentity::class);
-        $last = (int) $session->sync_seq;
         foreach ($events as $event) {
             if (! is_array($event)) {
                 continue;
@@ -106,8 +143,8 @@ class MaiSync
                 $store->accept($event);
             }
         }
-        $session->sync_seq = $last;
-        $session->save();
+
+        return $last;
     }
 
     protected function rememberPage(MaiSession $session, array $event)

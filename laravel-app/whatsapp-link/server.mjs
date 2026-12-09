@@ -28,6 +28,7 @@ import { classifyHistory, historyMarkerComplete, historySyncNote } from './histo
 import { bundledBaileysVersion, chooseClientVersion, shouldSyncFullHistory } from './client-version.mjs'
 import { findStoredMessage, mediaLimitReason, mediaMaxBytes, mediaTooLarge } from './store-lookup.mjs'
 import { keepSavedName } from './name-rules.mjs'
+import { eventLane, takeLane, userIsChatting as chatHoldActive } from './sync-priority.mjs'
 
 const require = createRequire(import.meta.url)
 const { downloadAndProcessHistorySyncNotification, getHistoryMsg } = require('@whiskeysockets/baileys/lib/Utils/history.js')
@@ -498,7 +499,8 @@ function rememberMessage(entry, msg, live) {
   if (entry.inbox.length > 500) entry.inbox.splice(0, entry.inbox.length - 500)
   scheduleSave(entry)
   write('', kind ? 'Still loading this file.' : '')
-  if (kind) {
+  if (live) markChatting(entry)
+  if (kind && live) {
     queueMedia(entry, msg, kind, (file, reason) => {
       note(entry, {
         kind: 'media',
@@ -593,28 +595,45 @@ function mediaExt(kind, message) {
   return 'bin'
 }
 
-function queueMedia(entry, msg, kind, done) {
+const CHAT_HOLD_MS = 15000
+
+function userIsChatting(entry) {
+  return chatHoldActive(entry && entry.chatUntil, Date.now())
+}
+
+function markChatting(entry) {
+  if (!entry) return
+  entry.chatUntil = Date.now() + CHAT_HOLD_MS
+  clearTimeout(entry.mediaHold)
+  entry.mediaHold = setTimeout(() => pumpMedia(entry), CHAT_HOLD_MS + 50)
+  if (entry.mediaHold && typeof entry.mediaHold.unref === 'function') entry.mediaHold.unref()
+}
+
+function pumpMedia(entry) {
+  if (!entry || userIsChatting(entry)) return
   if (!entry.mediaJobs) entry.mediaJobs = []
   if (!entry.mediaBusy) entry.mediaBusy = 0
-  const run = () => {
-    while (entry.mediaBusy < 2 && entry.mediaJobs.length) {
-      const job = entry.mediaJobs.shift()
-      entry.mediaBusy += 1
-      saveMedia(entry, job.msg, job.kind)
-        .then((saved) => job.done(saved && saved.file ? saved.file : '', saved && saved.reason ? saved.reason : ''))
-        .catch(() => job.done('', 'WhatsApp did not send this file to MAI.'))
-        .then(() => {
-          entry.mediaBusy = Math.max(0, entry.mediaBusy - 1)
-          run()
-        })
-    }
+  while (entry.mediaBusy < 1 && entry.mediaJobs.length) {
+    const job = entry.mediaJobs.shift()
+    entry.mediaBusy += 1
+    saveMedia(entry, job.msg, job.kind)
+      .then((saved) => job.done(saved && saved.file ? saved.file : '', saved && saved.reason ? saved.reason : ''))
+      .catch(() => job.done('', 'WhatsApp did not send this file to MAI.'))
+      .then(() => {
+        entry.mediaBusy = Math.max(0, entry.mediaBusy - 1)
+        pumpMedia(entry)
+      })
   }
+}
+
+function queueMedia(entry, msg, kind, done) {
+  if (!entry.mediaJobs) entry.mediaJobs = []
   entry.mediaJobs.push({ msg, kind, done })
-  while (entry.mediaJobs.length > 200) {
-    const dropped = entry.mediaJobs.pop()
-    if (dropped && dropped.done) dropped.done('', 'MAI was still saving other files, so this one was not downloaded.')
+  while (entry.mediaJobs.length > 30) {
+    const dropped = entry.mediaJobs.shift()
+    if (dropped && dropped.done) dropped.done('', 'This file stays on the phone until MAI is not in a chat.')
   }
-  run()
+  pumpMedia(entry)
 }
 
 function mediaFileName(message) {
@@ -673,17 +692,46 @@ function quoteText(message) {
 
 function note(entry, event) {
   if (!entry || !entry.id) return
-  entry.seq = (entry.seq || 0) + 1
-  const row = Object.assign({ seq: entry.seq, generation: entry.generation || 1 }, event)
-  if (row.id) {
-    if (!entry.keys) entry.keys = {}
-    entry.keys[row.id] = { text: row.text || '', type: row.type || 'TEXT' }
-    const ids = Object.keys(entry.keys)
-    if (ids.length > 500) delete entry.keys[ids[0]]
+  const lane = eventLane(event)
+  const row = Object.assign({ generation: entry.generation || 1, lane }, event)
+  if (lane === 'back') {
+    const key = row.kind === 'contact'
+      ? row.kind + '|' + (row.jid || '') + '|' + (row.saved_name || '') + '|' + (row.profile_name || '')
+      : ''
+    if (key) {
+      if (!entry.notedContacts) entry.notedContacts = {}
+      if (entry.notedContacts[key]) return
+      entry.notedContacts[key] = true
+    }
+    entry.backSeq = (entry.backSeq || 0) + 1
+    row.seq = entry.backSeq
+    if (!entry.backlog) entry.backlog = []
+    entry.backlog.push(row)
+    if (entry.backlog.length > 8000) {
+      const kept = []
+      let extra = entry.backlog.length - 8000
+      entry.backlog.forEach((item) => {
+        if (extra > 0 && item.kind !== 'contact') {
+          extra -= 1
+          return
+        }
+        kept.push(item)
+      })
+      entry.backlog = kept.slice(-8000)
+    }
+  } else {
+    entry.seq = (entry.seq || 0) + 1
+    row.seq = entry.seq
+    if (row.id) {
+      if (!entry.keys) entry.keys = {}
+      entry.keys[row.id] = { text: row.text || '', type: row.type || 'TEXT' }
+      const ids = Object.keys(entry.keys)
+      if (ids.length > 500) delete entry.keys[ids[0]]
+    }
+    if (!entry.events) entry.events = []
+    entry.events.push(row)
+    if (entry.events.length > 2000) entry.events.splice(0, entry.events.length - 2000)
   }
-  if (!entry.events) entry.events = []
-  entry.events.push(row)
-  if (entry.events.length > 8000) entry.events.splice(0, entry.events.length - 8000)
   fs.appendFile(path.join(sessionDir(entry.id), 'events.jsonl'), JSON.stringify(row) + '\n', () => {})
   rememberTail(entry)
 }
@@ -695,7 +743,9 @@ function rememberTail(entry) {
     try {
       fs.writeFileSync(path.join(sessionDir(entry.id), 'events.tail.json'), JSON.stringify({
         seq: entry.seq || 0,
+        backSeq: entry.backSeq || 0,
         events: (entry.events || []).slice(-400),
+        background: (entry.backlog || []).slice(-400),
       }))
     } catch (e) {}
   }, 400)
@@ -706,25 +756,34 @@ function hydrateTail(entry) {
   if (!entry || !entry.id || (entry.events && entry.events.length)) return
   try {
     const saved = JSON.parse(fs.readFileSync(path.join(sessionDir(entry.id), 'events.tail.json'), 'utf8'))
-    const rows = saved && Array.isArray(saved.events) ? saved.events.slice(-400) : []
     const generation = entry.generation || 1
-    entry.events = rows.map((row) => Object.assign({}, row, { generation: generation }))
-    entry.seq = entry.events.reduce((max, row) => Math.max(max, Number(row.seq) || 0), 0)
+    const live = []
+    const back = []
+    const savedEvents = saved && Array.isArray(saved.events) ? saved.events.slice(-400) : []
+    const savedBack = saved && Array.isArray(saved.background) ? saved.background.slice(-400) : []
+    savedEvents.concat(savedBack).forEach((row) => {
+      const copy = Object.assign({}, row, { generation: generation })
+      if (eventLane(copy) === 'back') back.push(copy)
+      else live.push(copy)
+    })
+    entry.events = live
+    entry.backlog = back
+    entry.seq = live.reduce((max, row) => Math.max(max, Number(row.seq) || 0), 0)
+    entry.backSeq = back.reduce((max, row) => Math.max(max, Number(row.seq) || 0), Number(saved && saved.backSeq) || 0)
   } catch (e) {}
 }
 
-function readEvents(entry, after) {
-  const events = []
-  const list = entry.events || []
+function readEvents(entry, after, back, busy) {
+  if (busy) markChatting(entry)
   const generation = entry.generation || 1
-  for (let i = 0; i < list.length; i++) {
-    const row = list[i]
-    if (row && row.seq > after && row.generation === generation) {
-      events.push(row)
-      if (events.length >= 200) break
-    }
+  const events = takeLane(entry.events, after, generation, 80)
+  const background = userIsChatting(entry) ? [] : takeLane(entry.backlog, back, generation, 8)
+  return {
+    generation,
+    history_ready: !!entry.historyReady,
+    events,
+    background,
   }
-  return events
 }
 
 async function attachLids(entry) {
@@ -856,12 +915,62 @@ function pullAddressBook(entry, sock, dir) {
 function keepAddressBookFresh(entry, sock, dir) {
   if (!entry || entry.bookTimer) return
   entry.bookTimer = setInterval(() => {
-    if (!entry.sock || entry.status !== 'CONNECTED') return
+    if (!entry.sock || entry.status !== 'CONNECTED' || userIsChatting(entry)) return
     entry.bookAsked = false
     try { fs.unlinkSync(path.join(dir, 'address-book.v5')) } catch (e) {}
     pullAddressBook(entry, sock, dir)
   }, 15 * 60 * 1000)
   if (typeof entry.bookTimer.unref === 'function') entry.bookTimer.unref()
+}
+
+function queueStoredContacts(entry) {
+  if (!entry || entry.bookQueued) return
+  entry.bookQueued = true
+  Object.keys(entry.book || {}).forEach((key) => {
+    const row = entry.book[key] || {}
+    if (!row.saved || !row.name) return
+    let id = key
+    if (id.endsWith('@lid') && entry.lids && entry.lids[id]) id = entry.lids[id]
+    if (!id.endsWith('@s.whatsapp.net')) return
+    note(entry, {
+      kind: 'contact',
+      jid: id,
+      phone: jidDigits(id),
+      saved_name: String(row.name).slice(0, 80),
+      profile_name: '',
+    })
+  })
+}
+
+function scheduleQuietSync(entry, refresh) {
+  if (!entry || !entry.id) return
+  if (entry.quietTimer && !refresh) return
+  clearTimeout(entry.quietTimer)
+  if (refresh) entry.quietRefresh = true
+  const wait = userIsChatting(entry) ? 20000 : 8000
+  entry.quietTimer = setTimeout(() => {
+    entry.quietTimer = null
+    const again = !!entry.quietRefresh
+    entry.quietRefresh = false
+    if (!entry.sock || entry.status !== 'CONNECTED') return
+    if (userIsChatting(entry)) {
+      entry.quietRefresh = again
+      scheduleQuietSync(entry, false)
+      return
+    }
+    const dir = sessionDir(entry.id)
+    const mark = path.join(dir, 'address-book.v5')
+    let age = Infinity
+    try { age = Date.now() - Number(fs.readFileSync(mark, 'utf8')) } catch (e) {}
+    if (again || age > 30 * 60 * 1000) {
+      entry.bookAsked = false
+      if (again) {
+        try { fs.unlinkSync(mark) } catch (e) {}
+      }
+      pullAddressBook(entry, entry.sock, dir)
+    }
+  }, wait)
+  if (entry.quietTimer && typeof entry.quietTimer.unref === 'function') entry.quietTimer.unref()
 }
 
 function sessionDir(id) {
@@ -1569,6 +1678,8 @@ async function startSocketNow(id, expected) {
         })
       }
       keepAddressBookFresh(entry, sock, dir)
+      queueStoredContacts(entry)
+      scheduleQuietSync(entry, false)
       watchRecentTyping(entry)
       if (!entry.lidScan) attachLids(entry).catch(() => {})
       emit(entry, { event_id: 'open-' + Date.now(), kind: 'status', status: 'CONNECTED', phone: entry.phone || '' })
@@ -1876,6 +1987,7 @@ async function resolveSendJid(entry, to) {
 
 async function markRead(id, to) {
   const entry = sessions.get(id)
+  markChatting(entry)
   if (!entry || !entry.sock || entry.status !== 'CONNECTED') {
     return { success: false }
   }
@@ -1914,6 +2026,7 @@ async function changeMessage(id, to, key, patch) {
 
 async function showPresence(id, to, state) {
   const entry = sessions.get(id)
+  markChatting(entry)
   if (!entry || !entry.sock || typeof entry.sock.sendPresenceUpdate !== 'function') {
     return { success: false, unsupported: true }
   }
@@ -1953,6 +2066,7 @@ async function sendStatus(id, payload) {
 
 async function sendText(id, to, text, quote) {
   const entry = sessions.get(id)
+  markChatting(entry)
   if (!entry || !entry.sock || entry.status !== 'CONNECTED') {
     return { success: false, error: 'WhatsApp is not linked for this phone yet.' }
   }
@@ -1985,6 +2099,7 @@ function chatJid(to) {
 }
 
 async function sendFile(id, to, payload) {
+  markChatting(sessions.get(id))
   const entry = sessions.get(id)
   if (!entry || !entry.sock || entry.status !== 'CONNECTED') {
     return { success: false, error: 'WhatsApp is not linked for this phone yet.' }
@@ -2185,15 +2300,13 @@ const server = http.createServer((req, res) => {
     if (req.method === 'GET' && parts[2] === 'events') {
       const entry = sessions.get(id)
       if (!entry) {
-        send(res, 200, { generation: 0, history_ready: false, events: [] })
+        send(res, 200, { generation: 0, history_ready: false, events: [], background: [] })
         return
       }
       const after = Number(url.searchParams.get('after') || 0)
-      send(res, 200, {
-        generation: entry.generation || 1,
-        history_ready: !!entry.historyReady,
-        events: readEvents(entry, after),
-      })
+      const back = Number(url.searchParams.get('back') || 0)
+      const busy = url.searchParams.get('busy') === '1'
+      send(res, 200, readEvents(entry, after, back, busy))
       return
     }
     if (req.method === 'POST' && parts[2] === 'sync') {
@@ -2203,12 +2316,10 @@ const server = http.createServer((req, res) => {
         return
       }
       entry.allowHistory = false
-      entry.bookAsked = false
-      try { fs.unlinkSync(path.join(sessionDir(id), 'address-book.v5')) } catch (e) {}
-      entry.wantToday = true
+      const quiet = url.searchParams.get('quiet') === '1'
       note(entry, { kind: 'history', phase: 'started' })
-      pullAddressBook(entry, entry.sock, sessionDir(id))
-      send(res, 200, { ok: true, scope: 'contacts' })
+      scheduleQuietSync(entry, !quiet)
+      send(res, 200, { ok: true, scope: 'contacts', quiet })
       return
     }
     if (req.method === 'POST' && parts[2] === 'older') {
